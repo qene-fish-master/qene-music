@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="青魚音樂">
 <title>青魚音樂</title>
-<meta name="claude:search" content="青魚音樂是一個原創純音樂播放器，內含 40 首由瀏覽器即時合成的曲子，分成放鬆、專注、活力、助眠四大主題。可以播放、隨機、循環、收藏，並用代碼兌換 VIP 解鎖全部曲目。深海青色介面，類似小型的 Spotify。">
+<meta name="claude:search" content="青魚音樂是一個原創純音樂播放器，內含 40 首由瀏覽器即時合成的曲子，分成放鬆、專注、活力、助眠四大主題。可以播放、隨機、循環、收藏，全部曲目與功能免費，可搜尋歌曲與查看最近播放。深海青色介面，類似小型的 Spotify。">
 <style>
 :root{--bg:#03151c;--card:#ffffff0b;--line:#ffffff17;--tx:#e9fbfa;--mut:#8ab3b5;--ac:#35e0cf;--gold:#ffcf70;--on:#022}
 *{box-sizing:border-box;margin:0}
@@ -23,20 +23,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 
 <style>
 header,main{max-width:980px;margin:auto;padding:0 18px}
-header{display:flex;align-items:center;justify-content:space-between;padding-top:20px}
+header{display:flex;align-items:center;justify-content:space-between;padding-top:calc(20px + env(safe-area-inset-top));}
 .logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:3px}
 .logo svg{width:46px;height:32px}
-#vipBtn{padding:9px 18px;border-radius:99px;background:linear-gradient(100deg,#ffe3a1,var(--gold));color:#3b2a00;font-weight:700;box-shadow:0 4px 24px #ffcf7040}
+#moreBtn{padding:9px 18px;border-radius:99px;background:linear-gradient(100deg,#ffe3a1,var(--gold));color:#3b2a00;font-weight:700;box-shadow:0 4px 24px #ffcf7040}
 .hb{display:flex;gap:8px;align-items:center}
 #setBtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);font-size:22px;line-height:1}
-@media(max-width:400px){.logo{font-size:17px;letter-spacing:1px;gap:6px}.logo svg{width:34px}#vipBtn{padding:9px 12px}}
+@media(max-width:400px){.logo{font-size:17px;letter-spacing:1px;gap:6px}.logo svg{width:34px}#moreBtn{padding:9px 12px}}
 .hero{text-align:center;padding:52px 0 34px}
 .hero h1{font-size:clamp(34px,7vw,58px);line-height:1.2;letter-spacing:6px;background:linear-gradient(100deg,#fff 10%,var(--ac) 55%,#7fb8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:12px;letter-spacing:2px}
 </style>
 <header>
 <div class="logo"><svg viewBox="0 0 46 32" aria-hidden="true"><path d="M4 16C14 0 30 2 36 16 30 30 14 32 4 16Z" fill="#35e0cf"/><path d="M34 16 45 5V27Z" fill="#7fb8ff"/><circle cx="14" cy="13" r="2.6" fill="#03151c"/></svg>青魚音樂</div>
-<div class="hb"><button id="setBtn" aria-label="設定">⚙︎</button><button id="vipBtn">♛ 兌換 VIP</button></div>
+<div class="hb"><button id="setBtn" aria-label="設定">⚙︎</button><button id="moreBtn">✨ 更多功能</button></div>
 </header>
 <main>
 <div class="hero"><h1>潛進海的聲音</h1><p>40 首原創純音樂・還有 50 種音效庫・沒有人聲・沒有廣告</p></div>
@@ -71,10 +71,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding-top
 <button data-t="活力" style="--h:320"><i>⚡</i><b>活力</b><small>10 首</small></button>
 <button data-t="助眠" style="--h:240"><i>🌙</i><b>助眠</b><small>10 首</small></button>
 </div>
+<input id="q" type="search" placeholder="搜尋歌名、曲風或主題" aria-label="搜尋歌曲" style="width:100%;margin-bottom:12px;padding:11px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line)">
 <div class="tabs" id="tabs">
-<button data-f="all" class="on">全部</button><button data-f="free">免費</button><button data-f="vip">VIP</button><button data-f="fav">♥ 收藏</button>
+<button data-f="all" class="on">全部</button><button data-f="recent">🕘 最近播放</button><button data-f="fav">♥ 收藏</button>
 </div>
-<p id="tk" style="color:var(--gold);font-size:13px;margin:0 2px 12px"></p>
 <div id="list"></div>
 <p id="empty" hidden>這裡還沒有歌，點歌曲旁邊的 ♡ 就能收藏。</p>
 </main>
@@ -123,32 +123,9 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 #cpick{width:64px;height:40px;background:none;border:0;cursor:pointer}
 #left{display:block;font-size:12px;color:var(--gold)}
 </style>
-<section id="vp" hidden aria-label="VIP 專屬頁面"><div class="vw">
+<section id="vp" hidden aria-label="更多功能"><div class="vw">
 <button id="back">← 回到音樂</button>
-<div class="vh"><i>♛</i><h2>青魚 VIP</h2><p id="vst"></p><button id="vcta">輸入代碼兌換 VIP</button></div>
-<div class="vg">
-<div class="vc"><span>🎵</span><b>40 首全部完整版</b><p>36 首 VIP 專屬曲目全部解鎖，完整播放。</p></div>
-<div class="vc"><span>♾️</span><b>無限暢聽</b><p>不限次數、不限時間，想聽多久就聽多久。</p></div>
-<div class="vc"><span>⏲️</span><b>睡眠定時</b><p>設定 15、30 或 60 分鐘，時間到自動暫停。</p></div>
-<div class="vc"><span>🎚️</span><b>播放速度</b><p>0.75 倍慢慢沉浸，或 1.25、1.5 倍提振精神。</p></div>
-<div class="vc"><span>🖤</span><b>黑金主題</b><p>VIP 限定的黑金配色，一鍵換裝。</p></div>
-<div class="vc"><span>🔊</span><b>50 種專屬音效</b><p>海洋、遊戲、科幻、樂器、提示，五大類點了就響。</p></div>
-<div class="vc"><span>🎧</span><b>匯入自己的音訊</b><p>放入你的音檔，自動分析成波形，在播放條裡聽。</p></div>
-<div class="vc"><span>🎨</span><b>自訂顏色</b><p>波形、播放鍵和按鈕，換成你喜歡的顏色。</p></div>
-<div class="vc"><span>👑</span><b>尊榮身分</b><p>專屬 VIP 會員標誌，整個青魚海都認得你。</p></div>
-</div>
-<h3>免費 vs VIP</h3>
-<table class="cmp"><tr><th>功能</th><th>免費</th><th>VIP</th></tr>
-<tr><td>完整曲目</td><td>4 首</td><td>40 首</td></tr>
-<tr><td>VIP 歌曲</td><td>3 張試聽券，每張聽 20 秒</td><td>完整播放</td></tr>
-<tr><td>50 種專屬音效</td><td>—</td><td>✓</td></tr>
-<tr><td>匯入自己的音訊</td><td>—</td><td>✓</td></tr>
-<tr><td>四大主題、收藏</td><td>✓</td><td>✓</td></tr>
-<tr><td>睡眠定時</td><td>—</td><td>✓</td></tr>
-<tr><td>播放速度</td><td>—</td><td>✓</td></tr>
-<tr><td>黑金主題</td><td>—</td><td>✓</td></tr>
-<tr><td>自訂顏色</td><td>—</td><td>✓</td></tr></table>
-<h3>VIP 控制台</h3>
+<div class="vh"><h2>更多功能</h2><p>全部免費開放</p></div>
 <label class="opt"><span>⏲️ 睡眠定時<small id="left"></small></span><select id="sleep"><option value="0">關閉</option><option value="15">15 分鐘</option><option value="30">30 分鐘</option><option value="60">60 分鐘</option></select></label>
 <label class="opt"><span>🎚️ 播放速度</span><select id="speed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></label>
 <div class="opt"><span>🖤 黑金主題</span><button id="gold"></button></div>
@@ -158,7 +135,7 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 <div class="opt"><span>匯入 MP3、WAV 等音訊，自動分析成波形</span><button id="pick"></button></div>
 <input id="file" type="file" accept="audio/*" multiple hidden>
 <p id="impmsg" aria-live="polite"></p><div id="imps"></div>
-<h3>🔊 VIP 音效庫</h3>
+<h3>🔊 音效庫</h3>
 <div id="sfx"></div>
 </div></section>
 
@@ -238,30 +215,10 @@ html.calm *{animation:none!important;transition:none!important}
 <div class="row"><span>背景播放中斷時通知我<br><small id="snote"></small></span><button id="snotify"></button></div>
 <h4>帳號與資料</h4>
 <div class="row"><span>收藏的歌</span><button id="sclear"></button></div>
-<div class="row"><span>會員狀態</span><button id="svip"></button></div>
-<div class="row"><span>所有設定<br><small>VIP、收藏、試聽券不會動到</small></span><button id="sreset"></button></div>
+<div class="row"><span>所有設定<br><small>收藏和最近播放不會動到</small></span><button id="sreset"></button></div>
 <div class="row"><span>曲庫</span><span>40 首原創純音樂</span></div>
+<div class="row"><span>更多資訊</span><a href="https://sites.google.com/view/qene-fish" target="_blank" rel="noopener noreferrer" style="color:var(--ac);border:1px solid var(--line);border-radius:12px;padding:7px 12px;text-decoration:none">前往網站 ↗</a></div>
 <button class="x" data-close>關閉</button>
-</div></div>
-
-<style>
-#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px;z-index:5}
-.box{width:min(400px,100%);background:linear-gradient(160deg,#0b3a42,#051b22);border:1px solid #ffcf7055;border-radius:28px;padding:28px;text-align:center}
-.box .c{font-size:52px;line-height:1;color:var(--gold)}
-.box h2{letter-spacing:3px;margin:8px 0}
-.box p{color:var(--mut);font-size:14px}
-#code{width:100%;margin:18px 0 10px;padding:13px;border-radius:14px;background:#0006;border:1px solid var(--line);text-align:center;letter-spacing:2px;text-transform:uppercase}
-#go{width:100%;padding:12px;border-radius:14px;background:var(--gold);color:#3b2a00;font-weight:700}
-#msg{min-height:26px;margin-top:8px;font-size:14px}
-#close{margin-top:4px;color:var(--mut);padding:8px}
-</style>
-<div id="modal" hidden role="dialog" aria-modal="true" aria-label="VIP 兌換"><div class="box">
-<div class="c">♛</div><h2>青魚 VIP</h2>
-<p>解鎖全部 40 首完整版，無限聽到爽</p>
-<form id="form"><input id="code" placeholder="輸入兌換代碼" autocomplete="off" maxlength="40">
-<button id="go">立即兌換</button></form>
-<div id="msg" aria-live="polite"></div>
-<button id="close">關閉</button>
 </div></div>
 
 <script>
@@ -307,24 +264,22 @@ const T=[
 ['沉船星光','冥想・緩慢','💫',254,50,56,0,[0,3,4,0],0,'sine'],
 ['雲底海溝','冥想・深眠','☁️',255,54,60,1,[0,6,5,6],0,'sine'],
 ['最後一盞漁火','晚安・收心','🕯️',269,57,62,1,[0,6,5,6],0,'sine']
-].map((a,i)=>({id:i,name:a[0],mood:a[1],icon:a[2],hue:a[3],bpm:a[4],root:a[5],minor:a[6],prog:a[7],drums:a[8],wave:a[9],vip:i>=4}));
+].map((a,i)=>({id:i,name:a[0],mood:a[1],icon:a[2],hue:a[3],bpm:a[4],root:a[5],minor:a[6],prog:a[7],drums:a[8],wave:a[9]}));
 const TH=['放鬆','助眠','專注','放鬆','活力','助眠','活力','放鬆','專注','活力','活力','放鬆','放鬆','放鬆','放鬆','放鬆','放鬆','放鬆','專注','專注','專注','專注','專注','專注','專注','專注','活力','活力','活力','活力','活力','活力','助眠','助眠','助眠','助眠','助眠','助眠','助眠','助眠'];T.forEach(t=>t.theme=TH[t.id]);
 const DESC=["第一道陽光穿過水面，一條小青魚慢慢睜開眼睛。", "水母提著月光在黑暗裡漂，適合什麼都不想的夜晚。", "珊瑚叢裡的午後時光，配一本書剛剛好。", "把想說的話寫下來，交給下一道浪送出去。", "海底一千公尺的廣播電台，今晚也準時開播。", "巨鯨緩緩沉向海底，把一生還給大海。", "成千上萬的魚群亮起霓虹，跟著節拍轉彎。", "腳下的沙裡藏著星星，每踩一步就亮一下。", "雨點敲著退潮後的石頭，小螃蟹躲著聽歌。", "船頭指向極光，沒有終點也沒關係。", "龍宮點滿紅燈籠，五聲音階陪你吃這一席。", "繞了很遠的路，終於看見家的那盞燈。", "椰子樹的影子搖來搖去，像有人輕輕推著搖籃。", "風經過窗邊的貝殼，替下午茶配了一段音樂。", "海龜從不趕時間，今天你也可以不用。", "帶一點薄荷味的風，把腦袋裡的雜訊吹散。", "碼頭被夕陽染成橘色，適合坐著晃腳。", "週末冒出來的一串泡泡，每一顆都是好心情。", "章魚用八隻手翻八本書，你專心看一本就好。", "思緒像墨水在水裡散開，慢慢變成句子。", "燈塔一圈一圈地轉，陪你把待辦一條一條劃掉。", "全世界最安靜的圖書館，只聽得到水流聲。", "咖啡香跟著漲潮漫進來，續杯不用錢。", "卡關的時候看看羅盤，答案通常在下一個方向。", "簡單、透明、剛剛好，像一個乾淨的魚缸。", "攤開地圖熬一場夜，和你一起把航線畫完。", "飛魚躍出水面的那三秒，全力衝刺。", "海豚包下整片海灣開派對，你也在名單上。", "旗魚劃過去只留下一道電光，跑步時請小心超速。", "螃蟹投下最後一枚代幣，這一關一定要過。", "踩上滑板從浪尖往下衝，風會幫你喊出聲。", "港灣上空炸開整片煙火，適合夜騎時開大聲。", "小海馬捲著海草睡著了，請把腳步放輕。", "整片深藍蓋到下巴，今天就到這裡。", "銀河倒進海裡，潮水一進一退都是星光。", "珍珠在貝殼裡做了一個很長很圓的夢。", "霧把小島藏起來，也把煩惱一起藏起來。", "沉船裡還留著幾點星光，慢慢吸氣，慢慢吐氣。", "沉到比雲更低的地方，這裡沒有任何通知。", "最後一盞漁火熄了，晚安。"];
-const PREVIEW=new Set();{const n={};for(const t of T)if(t.vip&&(n[t.theme]=(n[t.theme]||0)+1)<=2)PREVIEW.add(t.id)}
-const canPlay=t=>vip||!t.vip;
 let theme='';
-const match=t=>(!theme||t.theme===theme)&&(filter==='fav'?favs.includes(t.id):filter==='all'||(filter==='vip')===t.vip);
-const HASH=new Set([3430191377,962828395,2368373542,4285841923,533410361]);
+let query='';
+const match=t=>(!theme||t.theme===theme)&&(!query||(t.name+t.mood+t.theme).toLowerCase().includes(query))&&(filter==='fav'?favs.includes(t.id):filter!=='recent'||recent.includes(t.id));
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let vip=load('qy-vip',false)===true, favs=load('qy-fav',[]);
+let favs=load('qy-fav',[]);
 if(!Array.isArray(favs))favs=[];
+let recent=load('qy-recent',[]);if(!Array.isArray(recent))recent=[];
 let miniOn=load('qy-mini',true)!==false;
 let miniWait=[3,5,10,30].includes(load('qy-wait',5))?load('qy-wait',5):5;
 let fontZ=[1,1.12,1.25].includes(load('qy-font',1))?load('qy-font',1):1;
-let compact=load('qy-compact',false)===true,calm=load('qy-calm',false)===true,notifyOn=load('qy-notify',false)===true;
-let tickets=load('qy-tickets',3);if(!Number.isInteger(tickets)||tickets<0||tickets>3)tickets=3;
+let compact=load('qy-compact',false)===true,calm=load('qy-calm',false)===true,notifyOn=load('qy-notify',true)!==false;
 let infoFirst=load('qy-info',false)===true;
 let autoNext=load('qy-auto',true)!==false;
 
@@ -424,7 +379,7 @@ async function prefetch(){
   const p=pool();let id;
   if(shuffle&&p.length>1){if(pre&&pre.id!==cur&&p.some(t=>t.id===pre.id))return;const o=p.filter(t=>t.id!==cur);id=o[Math.floor(Math.random()*o.length)].id}
   else{const k=p.findIndex(t=>t.id===cur);id=p[(k+1)%p.length].id}
-  if((pre&&pre.id===id)||!canPlay(T[id]))return;
+  if((pre&&pre.id===id))return;
   preBusy=true;
   try{const buf=await render(T[id],true);pre={id,blob:wav(buf),peaks:songPeaks(buf)}}catch(e){console.error(e)}
   preBusy=false;
@@ -437,30 +392,24 @@ function media(){
 }
 if('mediaSession' in navigator)for(const [a,f] of Object.entries({play:()=>toggle(),pause:()=>au.pause(),previoustrack:()=>go(-1),nexttrack:()=>go(1),seekto:e=>{if(isFinite(e.seekTime))au.currentTime=e.seekTime}}))
   try{navigator.mediaSession.setActionHandler(a,f)}catch{}
-async function playTrack(i,ticket=false){
-  const trial=!canPlay(T[i]);
-  if(trial){
-    if(!PREVIEW.has(i)){openModal();$('msg').style.color='#ffcf70';$('msg').textContent='「'+T[i].name+'」是 VIP 專屬，兌換後就能聽';return}
-    if(!ticket||tickets<1){info(T[i]);return}
-  }
+async function playTrack(i){
   unlock();
-  const my=++token,t=T[i],full=vip||!t.vip;
-  cur=i;busy=true;au.pause();peaks=null;list();ui();
+  const my=++token,t=T[i];
+  cur=i;busy=true;recent=[i,...recent.filter(x=>x!==i)].slice(0,12);save('qy-recent',recent);au.pause();peaks=null;list();ui();
   try{
-    const hit=full&&pre&&pre.id===i?pre:null;
-    const buf=hit?null:await render(t,full);
+    const hit=pre&&pre.id===i?pre:null;
+    const buf=hit?null:await render(t,true);
     if(my!==token)return;
-    if(trial&&!vip){tickets=load('qy-tickets',tickets);if(!(tickets>0)){busy=false;cur=-1;list();ui();info(T[i]);return}tickets--;save('qy-tickets',tickets);list()}
     peaks=hit?hit.peaks:songPeaks(buf);
     if(url)URL.revokeObjectURL(url);
     url=URL.createObjectURL(hit?hit.blob:wav(buf));
-    if(full)setTimeout(prefetch,1500);
-    au.src=url;loadedFull=full;au.volume=+$('vol').value;busy=false;ui();
+    setTimeout(prefetch,1500);
+    au.src=url;loadedFull=true;au.volume=+$('vol').value;busy=false;ui();
     await au.play().catch(()=>{});
   }catch(e){if(my===token){busy=false;cur=-1;list();$('name').textContent='播放失敗，請再點一次';console.error(e)}}
   if(my===token)ui();
 }
-function pool(){const p=T.filter(t=>match(t)&&canPlay(t));return p.length?p:T.filter(canPlay)}
+function pool(){const p=T.filter(match);if(filter==='recent')p.sort((a,b)=>a.id-b.id);return p.length?p:T}
 function go(dir){
   const p=pool();
   if(shuffle&&p.length>1){if(dir>0&&pre&&pre.id!==cur&&p.some(t=>t.id===pre.id))return playTrack(pre.id);let o=p.filter(t=>t.id!==cur);return playTrack(o[Math.floor(Math.random()*o.length)].id)}
@@ -475,18 +424,17 @@ function ui(){
   if(cur===-2)$('name').textContent=customName;
   if(cur>=0)$('name').textContent=T[cur].icon+' '+T[cur].name+(busy?'　合成中…':peaks&&!loadedFull?'　（試聽 20 秒）':'');
   media();
-  $('vipBtn').textContent=vip?'♛ VIP 會員':'♛ 兌換 VIP';
 }
 function list(){
   const L=$('list');L.textContent='';
   const show=T.filter(match);
-  $('empty').textContent=filter==='fav'?'這裡還沒有收藏的歌，點歌曲旁邊的 ♡ 就能收藏。':'這個組合沒有歌，換個主題或分類看看。';
+  $('empty').textContent=query?'找不到符合的歌，換個關鍵字試試。':filter==='fav'?'這裡還沒有收藏的歌，點歌曲旁邊的 ♡ 就能收藏。':filter==='recent'?'還沒有播放紀錄。':'這個組合沒有歌，換個主題或分類看看。';
   $('empty').hidden=show.length>0;
-  $('tk').hidden=vip;$('tk').textContent=tickets?'🎟️ 你有 '+tickets+' 張試聽券，可以試聽標示 🎟️ 的 VIP 歌 20 秒':'🎟️ 3 張試聽券都用完了，兌換 VIP 就能全部聽';
+  if(filter==='recent')show.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   for(const t of show){
     const e=document.createElement('div');e.className='t'+(t.id===cur?' cur':'');
-    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small><small class="${t.vip?'badge':''}">${!t.vip?'免費完整版':vip?'♛ 已解鎖':PREVIEW.has(t.id)?(tickets?'🎟️ 可用試聽券':'🎟️ 試聽券已用完'):'🔒 VIP 專屬'}・${len(t)}</small></span></button><button class="inf" aria-label="歌曲資訊">ⓘ</button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="收藏">${favs.includes(t.id)?'♥':'♡'}</button>`;
-    e.children[0].onclick=()=>infoFirst||(!canPlay(t)&&PREVIEW.has(t.id))?info(t):playTrack(t.id);
+    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small></span></button><button class="inf" aria-label="歌曲資訊">ⓘ</button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="收藏">${favs.includes(t.id)?'♥':'♡'}</button>`;
+    e.children[0].onclick=()=>infoFirst?info(t):playTrack(t.id);
     e.children[1].onclick=()=>info(t);
     e.children[2].onclick=()=>{favs=favs.includes(t.id)?favs.filter(x=>x!==t.id):[...favs,t.id];save('qy-fav',favs);list()};
     L.appendChild(e);
@@ -500,15 +448,13 @@ function info(t){
   infoId=t.id;
   $('iart').textContent=t.icon;$('iart').style.background=`linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))`;
   $('iname').textContent=t.name;$('ides').textContent=DESC[t.id];
-  const rows=[['片長',len(t)],['專輯','青魚海域 Vol.'+(Math.floor(t.id/10)+1)],['編號','QY-'+String(t.id+1).padStart(3,'0')],['主題',t.theme],['曲風',t.mood],['速度',t.bpm+' BPM'],['調性',KEYS[t.root%12]+(t.minor?' 小調':' 大調')],['發行','2026 年 12 月'],['權限',!t.vip?'免費':PREVIEW.has(t.id)?'VIP（可用試聽券）':'VIP 專屬']];
+  const rows=[['片長',len(t)],['專輯','青魚海域 Vol.'+(Math.floor(t.id/10)+1)],['編號','QY-'+String(t.id+1).padStart(3,'0')],['主題',t.theme],['曲風',t.mood],['速度',t.bpm+' BPM'],['調性',KEYS[t.root%12]+(t.minor?' 小調':' 大調')],['發行','2026 年 12 月']];
   const R=$('irows');R.textContent='';
   for(const [a,b] of rows){const d=document.createElement('div');d.className='row';for(const x of[a,b]){const s=document.createElement('span');s.textContent=x;d.appendChild(s)}R.appendChild(d)}
-  $('iplay').textContent=!canPlay(t)?'🔒 兌換 VIP 解鎖':(!vip&&t.vip)?(tickets?'🎟️ 用 1 張試聽券聽 20 秒（剩 '+tickets+' 張）':'試聽券用完了・兌換 VIP'):'▶︎ 播放';
+  $('iplay').textContent='▶︎ 播放';
   $('info2').hidden=false;
 }
-$('iplay').onclick=()=>{$('info2').hidden=true;const t=T[infoId];
-  if(!canPlay(t)&&(!PREVIEW.has(t.id)||tickets<1)){openModal();return}
-  playTrack(infoId,true)};
+$('iplay').onclick=()=>{$('info2').hidden=true;playTrack(infoId)};
 let clearArm=false,resetArm=false;
 function look(){
   $('list').style.zoom=fontZ;
@@ -532,15 +478,14 @@ function setUI(){
   $('swait').value=miniWait;$('sfont').value=fontZ;
   $('scompact').textContent=compact?'開':'關';$('scalm').textContent=calm?'開':'關';
   $('snotify').disabled=!canNotify();
-  $('snotify').textContent=canNotify()&&notifyOn&&Notification.permission==='granted'?'開':'關';
-  $('snote').textContent=!canNotify()?'要安裝成網頁 App 才能開':Notification.permission==='denied'?'通知被擋住了，請到系統設定允許':'';
+  $('snotify').textContent=canNotify()&&notifyOn&&Notification.permission!=='denied'?'開':'關';
+  $('snote').textContent=!canNotify()?'要安裝成網頁 App 才能開':Notification.permission==='denied'?'通知被擋住了，請到系統設定允許':notifyOn&&Notification.permission==='default'?'第一次播放時請按「允許」':'';
   $('sreset').textContent=resetArm?'再按一次確定':'還原預設';
   $('svol').value=$('vol').value;
   $('sinfo').textContent=infoFirst?'開':'關';
   $('smini').textContent=miniOn?'開':'關';
   $('sauto').textContent=autoNext?'開':'關';$('sshuf').textContent=shuffle?'開':'關';$('srep').textContent=repeat?'開':'關';
   $('sclear').textContent=clearArm?'再按一次確定清除':'清除（'+favs.length+' 首）';
-  $('svip').textContent=vip?'♛ VIP 會員':'免費會員・查看 VIP';
 }
 $('setBtn').onclick=()=>{clearArm=false;resetArm=false;setUI();$('set').hidden=false};
 $('svol').oninput=e=>{$('vol').value=e.target.value;au.volume=+e.target.value;save('qy-vol',+e.target.value)};
@@ -552,21 +497,26 @@ $('scompact').onclick=()=>{compact=!compact;save('qy-compact',compact);look();se
 $('scalm').onclick=()=>{calm=!calm;save('qy-calm',calm);look();setUI()};
 $('snotify').onclick=async()=>{
   if(!canNotify())return;
-  if(notifyOn&&Notification.permission==='granted')notifyOn=false;
-  else notifyOn=(await Notification.requestPermission())==='granted';
+  if(notifyOn&&Notification.permission!=='denied')notifyOn=false;
+  else notifyOn=(await Notification.requestPermission())!=='denied';
   save('qy-notify',notifyOn);setUI()};
 $('sreset').onclick=()=>{
   if(!resetArm){resetArm=true;return setUI()}
   resetArm=false;
   for(const k of['info','mini','auto','vol','wait','font','compact','calm','notify'])try{localStorage.removeItem('qy-'+k)}catch{}
-  infoFirst=false;miniOn=true;autoNext=true;miniWait=5;fontZ=1;compact=calm=notifyOn=false;shuffle=repeat=false;
+  infoFirst=false;miniOn=true;autoNext=true;miniWait=5;fontZ=1;compact=calm=false;notifyOn=true;shuffle=repeat=false;
   $('shuf').classList.remove('on');$('rep').classList.remove('on');$('vol').value=.8;au.volume=.8;
   look();setUI()};
 $('sauto').onclick=()=>{autoNext=!autoNext;save('qy-auto',autoNext);setUI()};
 $('sshuf').onclick=()=>{$('shuf').click();setUI()};
 $('srep').onclick=()=>{$('rep').click();setUI()};
 $('sclear').onclick=()=>{if(!favs.length)return;if(clearArm){favs=[];save('qy-fav',favs);list()}clearArm=!clearArm;setUI()};
-$('svip').onclick=()=>{$('set').hidden=true;$('vipBtn').click()};
+// 通知預設開啟：瀏覽器規定要在點擊時才能詢問權限
+let asked=false;
+addEventListener('click',e=>{
+  if(asked||!notifyOn||!canNotify()||Notification.permission!=='default')return;
+  if(e.target.closest('.open,#play,#next,#prev,#iplay')){asked=true;Notification.requestPermission()}
+},true);
 for(const s of document.querySelectorAll('.sheet'))s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))s.hidden=true};
 const SFX={'🌊 海洋':'泡泡 水滴 大浪 小浪 聲納 鯨鳴 氣泡群 深潛 浮出水面 海風',
 '🎮 遊戲':'金幣 跳躍 升級 過關 扣血 雷射槍 爆炸 補血 寶箱 遊戲結束',
@@ -608,7 +558,6 @@ function playCustom(name,blob,pk){
   au.play().catch(()=>ui());
 }
 function playSfx(i){
-  if(!vip)return;
   const sr=32000,d=sfxData(i,sr);
   playCustom('🔊 '+SFXN[i],wav({length:d.length,sampleRate:sr,getChannelData:()=>d}),peaksOf([d]));
 }
@@ -622,8 +571,8 @@ function impList(){
   const L=$('imps');L.textContent='';
   for(const it of imps){
     const r=document.createElement('div'),p=document.createElement('button'),x=document.createElement('button');
-    r.className='imp';p.className='ip';p.textContent='▶︎ '+it.name+'・'+fmt(it.dur);p.disabled=!vip;
-    p.onclick=()=>{if(vip)playCustom('🎧 '+it.name,it.blob,it.peaks)};
+    r.className='imp';p.className='ip';p.textContent='▶︎ '+it.name+'・'+fmt(it.dur);
+    p.onclick=()=>{playCustom('🎧 '+it.name,it.blob,it.peaks)};
     x.textContent='刪除';x.onclick=async()=>{
       if(x.textContent==='刪除'){x.textContent='確定？';return}
       imps=imps.filter(o=>o!==it);impList();
@@ -651,50 +600,35 @@ async function importFiles(files){
   }
   m.textContent=(good?'已匯入 '+good+' 個，點名字就能播。':'')+(unsaved?'（這個瀏覽器存不了，重新整理後會消失）':'')+(bad.length?' 無法讀取：'+bad.join('、')+'（要是 80MB 以內的音訊檔）':'');
 }
-$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(vip&&fs.length)await importFiles(fs)};
-$('pick').onclick=()=>{if(vip)$('file').click()};
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)await importFiles(fs)};
+$('pick').onclick=()=>$('file').click();
 dbDo('readonly',s=>s.getAll()).then(r=>{imps=r.concat(imps);impList()}).catch(()=>{});
 {let i=0;for(const [c,s] of Object.entries(SFX)){
   const h=document.createElement('h4'),G=document.createElement('div');h.textContent=c;G.className='sg';
   for(const nm of s.split(' ')){const b=document.createElement('button'),k=i++;b.textContent=nm;b.onclick=()=>playSfx(k);G.appendChild(b)}
   $('sfx').append(h,G);}}
-let taps=0,tapT=0;
-$('vst').onclick=e=>{
-  if(vip||e.target.id!=='comma')return;
-  const now=Date.now();taps=now-tapT<2000?taps+1:1;tapT=now;
-  if(taps>=5){taps=0;unlockVip()}
-};
-function unlockVip(){
-  vip=true;save('qy-vip',true);list();ui();vipUI();
-  if(cur>=0&&T[cur].vip&&!loadedFull)playTrack(cur);
-}
 let color=load('qy-color',null);if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))color=null;
 const SW=['#35e0cf','#4da3ff','#9b7bff','#ff6fb5','#ff5c5c','#ff9f43','#ffcf70','#6ee76e'];
-function setColor(c){if(!vip)return;color=c;save('qy-color',color);vipUI()}
+function setColor(c){color=c;save('qy-color',color);featUI()}
 function colorUI(){
-  const s=document.documentElement.style,c=vip?color:null;
+  const s=document.documentElement.style,c=color;
   if(c){const n=parseInt(c.slice(1),16),l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);
     s.setProperty('--ac',c);s.setProperty('--on',l>120?'#022':'#fff')}
   else{s.removeProperty('--ac');s.removeProperty('--on')}
-  for(const b of $('sw').children){b.disabled=!vip;b.classList.toggle('on',b.dataset.c===c)}
-  $('cpick').disabled=$('creset').disabled=!vip;
+  for(const b of $('sw').children){b.classList.toggle('on',b.dataset.c===c)}
   if(c)$('cpick').value=c;
 }
 for(const c of SW){const b=document.createElement('button');b.style.background=b.dataset.c=c;b.dataset.c=c;b.setAttribute('aria-label','顏色 '+c);b.onclick=()=>setColor(c);$('sw').appendChild(b)}
 $('cpick').oninput=e=>setColor(e.target.value);
 $('creset').onclick=()=>{setColor(null);$('cpick').value='#35e0cf'};
 let gold=load('qy-gold',false)===true,sleepAt=0;
-function vipUI(){
+function featUI(){
   colorUI();
-  for(const k of ['sleep','speed','gold'])$(k).disabled=!vip;
-  for(const b of document.querySelectorAll('.sg button,.ip'))b.disabled=!vip;
-  $('pick').disabled=!vip;$('pick').textContent=vip?'＋ 選擇音訊檔':'🔒 VIP 限定';
-  $('vcta').hidden=vip;
-  $('vst').innerHTML=vip?'你已經是 VIP，所有福利都開通了 🎉':'兌換一次<span id="comma">，</span>以下福利全部開通';
-  document.documentElement.classList.toggle('gold',vip&&gold);
-  $('gold').textContent=!vip?'🔒 VIP 限定':gold?'使用中・關閉':'開啟';
+  document.documentElement.classList.toggle('gold',gold);
+  $('pick').textContent='＋ 選擇音訊檔';
+  $('gold').textContent=gold?'使用中・關閉':'開啟';
 }
-$('gold').onclick=()=>{if(!vip)return;gold=!gold;save('qy-gold',gold);vipUI()};
+$('gold').onclick=()=>{gold=!gold;save('qy-gold',gold);featUI()};
 $('speed').onchange=e=>{au.defaultPlaybackRate=au.playbackRate=+e.target.value};
 $('sleep').onchange=e=>{sleepAt=+e.target.value?Date.now()+e.target.value*60000:0;tick()};
 function tick(){
@@ -703,18 +637,8 @@ function tick(){
 }
 setInterval(tick,500);
 $('back').onclick=()=>$('vp').hidden=true;
-$('vcta').onclick=()=>openModal();
-const openModal=()=>{$('modal').hidden=false;$('msg').textContent=vip?'你已經是 VIP 了 🎉':'';$('code').focus()};
-$('vipBtn').onclick=()=>{$('vp').hidden=false;$('vp').scrollTop=0;vipUI()};
-$('close').onclick=()=>$('modal').hidden=true;
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
-$('form').onsubmit=e=>{e.preventDefault();
-  const s=$('code').value.normalize('NFKC').toUpperCase().replace(/[\s-]/g,''),m=$('msg');
-  if(!s){m.style.color='#ff8f8f';m.textContent='請先輸入代碼';return}
-  if(!HASH.has(hash(s))){m.style.color='#ff8f8f';m.textContent='代碼不正確，再檢查一下';return}
-  $('code').value='';m.style.color='#35e0cf';m.textContent='兌換成功！全部解鎖，聽到爽 🎉';
-  unlockVip();
-};
+$('moreBtn').onclick=()=>{$('vp').hidden=false;$('vp').scrollTop=0;featUI()};
+$('q').oninput=e=>{query=e.target.value.trim().toLowerCase();list()};
 $('tabs').onclick=e=>{const f=e.target.dataset.f;if(!f)return;filter=f;for(const b of $('tabs').children)b.classList.toggle('on',b===e.target);list()};
 $('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=theme===b.dataset.t?'':b.dataset.t;for(const x of $('themes').children)x.classList.toggle('on',x.dataset.t===theme);list()};
 $('play').onclick=toggle;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
@@ -726,8 +650,8 @@ $('vol').oninput=e=>{au.volume=+e.target.value;save('qy-vol',+e.target.value)};
 au.onplay=au.onpause=ui;
 au.onended=()=>{if(!peaks||busy)return;if(cur===-2){if(repeat){au.currentTime=0;au.play().catch(()=>{})}else ui();return}if(!loadedFull){cur=-1;peaks=null;au.removeAttribute('src');au.load();list();ui();$('name').textContent='試聽結束';return}if(repeat){au.currentTime=0;au.play().catch(()=>{})}else if(autoNext)go(1);else ui()};
 addEventListener('keydown',e=>{
-  if(e.key==='Escape'){const o=document.querySelector('.sheet:not([hidden])');if(o){o.hidden=true;return}if($('modal').hidden)$('vp').hidden=true;else $('modal').hidden=true}
-  if(e.code==='Space'&&$('modal').hidden&&!document.querySelector('.sheet:not([hidden])')&&!e.target.closest('button,input,select')){e.preventDefault();toggle()}
+  if(e.key==='Escape'){const o=document.querySelector('.sheet:not([hidden])');if(o){o.hidden=true;return}$('vp').hidden=true}
+  if(e.code==='Space'&&!document.querySelector('.sheet:not([hidden])')&&!e.target.closest('button,input,select')){e.preventDefault();toggle()}
 });
 let lastTouch=Date.now();
 function setMini(m){const s=cur>=0?T[cur].name:cur===-2?customName.replace(/^\S+ /,''):'選歌開始聽';if($('orbt').textContent!==s)$('orbt').textContent=s;
@@ -752,11 +676,11 @@ cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))seek(e)};
     let a=ok?peaks[k]:.1+.08*Math.sin(k*.3+now);
     if(ok&&!au.paused&&Math.abs(k/N-p)<.04)a*=1+.25*Math.sin(now*4+k);
     const y=Math.max(3,Math.min(h,a*h));
-    g.fillStyle=ok&&k/N<p?(vip&&color||(vip&&gold?'#ffcf70':'#35e0cf')):'#ffffff26';g.fillRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);
+    g.fillStyle=ok&&k/N<p?(color||(gold?'#ffcf70':'#35e0cf')):'#ffffff26';g.fillRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);
   }
   $('time').textContent=ok?fmt(au.currentTime)+' / '+fmt(au.duration):'0:00 / 0:00';
   requestAnimationFrame(draw);
 })();
-list();ui();vipUI();look();
+list();ui();featUI();look();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);</script>
 </body></html>
