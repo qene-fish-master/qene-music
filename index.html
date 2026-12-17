@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#03151c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="青魚音樂">
 <title>青魚音樂</title>
 <meta name="claude:search" content="青魚音樂是一個原創純音樂播放器，內含 40 首由瀏覽器即時合成的曲子，分成放鬆、專注、活力、助眠四大主題。可以播放、隨機、循環、收藏，全部曲目與功能免費，可搜尋歌曲與查看最近播放。深海青色介面，類似小型的 Spotify。">
@@ -159,6 +160,7 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 <button id="play" aria-label="播放或暫停">▶︎</button>
 <button id="next" aria-label="下一首">⏭︎</button>
 <button id="rep" title="單曲循環" aria-label="單曲循環">🔂</button>
+<button id="full" title="全螢幕播放頁" aria-label="開啟全螢幕播放頁">⛶</button>
 <input id="vol" type="range" min="0" max="1" step=".01" value=".8" aria-label="音量">
 </div></div>
 
@@ -188,6 +190,93 @@ html.calm *{animation:none!important;transition:none!important}
 <div class="big" id="iart"></div><h2 id="iname"></h2><p id="ides"></p><div id="irows"></div>
 <button class="act" id="iplay"></button><button class="x" data-close>關閉</button>
 </div></div>
+<style>
+/* ===== 正在播放・專屬頁面 ===== */
+#np{--th:175;position:fixed;inset:0;z-index:4;display:flex;justify-content:center;overflow:hidden;
+background:radial-gradient(90% 55% at 50% -5%,hsl(var(--th) 70% 32%/.95),transparent 72%),radial-gradient(80% 50% at 105% 105%,hsl(calc(var(--th) + 60) 65% 26%/.8),transparent 70%),radial-gradient(60% 40% at -10% 70%,hsl(calc(var(--th) - 40) 60% 22%/.6),transparent 70%),#03151c;
+transform:translateY(100%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility .5s,background .8s}
+#np.open{transform:none;visibility:visible}
+html.gold #np{background:radial-gradient(90% 55% at 50% -5%,#5a4510f0,transparent 72%),radial-gradient(80% 50% at 105% 105%,#3a2a05cc,transparent 70%),#0c0902}
+.npb{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.npb i{position:absolute;bottom:-40px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.30),rgba(255,255,255,.06) 55%,rgba(255,255,255,0) 72%);border:1px solid rgba(255,255,255,.16);animation:npbub linear infinite;opacity:0}
+@keyframes npbub{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.8}90%{opacity:.5}100%{transform:translateY(-115vh) translateX(26px);opacity:0}}
+.npw{position:relative;z-index:1;width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))}
+.nph{display:flex;align-items:center;justify-content:space-between;flex:none}
+.nph button{width:44px;height:44px;border-radius:50%;font-size:22px;color:var(--tx);background:#ffffff14;border:1px solid var(--line);backdrop-filter:blur(8px)}
+.nph button:active{transform:scale(.93)}
+.nph div{text-align:center;line-height:1.35}
+.nph small{display:block;font-size:11px;letter-spacing:4px;color:var(--mut)}
+.nph b{font-size:13px;letter-spacing:3px;font-weight:600}
+.nps{flex:1;min-height:0;display:grid;place-items:center;padding:14px 0}
+.npa{--s:min(74vw,42vh,340px);position:relative;width:var(--s);height:var(--s);display:grid;place-items:center}
+.npa::before,.npa::after{content:"";position:absolute;inset:0;border-radius:15%;border:2px solid hsl(var(--th) 85% 65%/.5);opacity:0}
+#np.pl .npa::before{animation:npring 3.6s ease-out infinite}
+#np.pl .npa::after{animation:npring 3.6s ease-out 1.8s infinite}
+@keyframes npring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.42);opacity:0}}
+#npart{position:relative;width:100%;height:100%;border-radius:15%;display:grid;place-items:center;font-size:calc(var(--s) * .44);
+box-shadow:0 34px 90px hsl(var(--th) 85% 40%/.55),0 0 0 1px #ffffff22,inset 0 2px 0 #ffffff40,inset 0 -40px 80px #0004;
+transform:scale(.86);transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s}
+#np.pl #npart{transform:scale(1)}
+#npart span{display:block;filter:drop-shadow(0 8px 14px #0006)}
+#np.pl #npart span{animation:npfloat 4.5s ease-in-out infinite}
+@keyframes npfloat{0%,100%{transform:translateY(-3%) rotate(-3deg)}50%{transform:translateY(4%) rotate(3deg)}}
+#npart.swap{animation:npswap .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes npswap{0%{opacity:0;transform:scale(.7) rotate(-6deg)}100%{opacity:1}}
+.npt{flex:none;text-align:center}
+.npst{display:inline-flex;align-items:center;gap:8px;padding:4px 14px;border-radius:99px;background:#ffffff12;border:1px solid var(--line);font-size:12px;letter-spacing:2px;color:var(--mut)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:11px}
+.eq u{width:3px;height:30%;background:var(--ac);border-radius:2px}
+#np.pl .eq u{animation:npeq .9s ease-in-out infinite}
+#np.pl .eq u:nth-child(2){animation-delay:.3s}#np.pl .eq u:nth-child(3){animation-delay:.6s}
+@keyframes npeq{0%,100%{height:25%}50%{height:100%}}
+#npname{font-size:clamp(24px,7vw,32px);letter-spacing:4px;margin:12px 0 2px;line-height:1.25;background:linear-gradient(100deg,#fff 30%,hsl(var(--th) 90% 78%));-webkit-background-clip:text;background-clip:text;color:transparent}
+#npmood{color:var(--mut);letter-spacing:2px;font-size:14px}
+#npdes{color:#cfeeed;opacity:.85;font-size:14px;line-height:1.7;margin:10px auto 0;max-width:34em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.npc{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.npc span{font-size:11px;padding:3px 10px;border-radius:99px;background:#ffffff0f;border:1px solid var(--line);color:var(--mut);letter-spacing:1px}
+.npp{flex:none;margin-top:16px}
+#npwave{width:100%;height:54px;display:block;touch-action:none;cursor:pointer}
+.npp div{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;margin-top:2px}
+.npk{flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.npk button{width:48px;height:48px;border-radius:50%;font-size:19px;color:var(--mut);transition:transform .15s,background .2s}
+.npk button:active{transform:scale(.9)}
+.npk button.on{color:var(--ac);background:#ffffff14}
+.npk #npfav.on{color:#ff7d9c}
+.npk #npplay{width:76px;height:76px;font-size:28px;background:var(--ac);color:var(--on);box-shadow:0 10px 36px hsl(var(--th) 90% 50%/.5)}
+.npk #npprev,.npk #npnext{font-size:24px;color:var(--tx)}
+.npv{flex:none;display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--mut);font-size:15px}
+#npvol{flex:1;accent-color:var(--ac)}
+@media(max-width:560px){.npv{display:none}}
+@media(max-height:600px){#npdes,.npc{display:none}.npa{--s:min(40vh,240px)}.npk #npplay{width:62px;height:62px}}
+/* 全螢幕安全區 */
+.ic{display:block;margin:auto;pointer-events:none}
+.nph button{flex:none;padding:0}
+html{background:var(--bg)}
+body{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+header,main{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+#vp{padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(210px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.sheet{padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.npw{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+@media(max-height:600px){.nps{min-height:calc(min(40vh,240px) + 16px)}}
+html.npo #bar,html.npo #orb{display:none}
+</style>
+<section id="np" aria-label="正在播放" inert>
+<div class="npb" id="npb" aria-hidden="true"></div>
+<div class="npw">
+<div class="nph"><button id="npdown" aria-label="收起播放頁"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div><small>正在播放</small><b id="nptheme"></b></div><button id="npinfo" aria-label="歌曲資訊"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button></div>
+<div class="nps"><div class="npa"><div id="npart"><span id="npemo"></span></div></div></div>
+<div class="npt">
+<span class="npst"><span class="eq" aria-hidden="true"><u></u><u></u><u></u></span><span id="npst">準備中</span></span>
+<h2 id="npname"></h2><p id="npmood"></p><p id="npdes"></p><div class="npc" id="npchips"></div>
+</div>
+<div class="npp"><canvas id="npwave" aria-label="播放進度"></canvas><div><span id="npcur">0:00</span><span id="npdur">0:00</span></div></div>
+<div class="npk">
+<button id="npshuf" aria-label="隨機播放">🔀</button><button id="npprev" aria-label="上一首">⏮︎</button>
+<button id="npplay" aria-label="播放或暫停">▶︎</button>
+<button id="npnext" aria-label="下一首">⏭︎</button><button id="nprep" aria-label="單曲循環">🔂</button>
+</div>
+<div class="npv"><button id="npfav" aria-label="收藏" style="font-size:22px;width:36px">♡</button>🔈<input id="npvol" type="range" min="0" max="1" step=".01" aria-label="音量">🔊</div>
+</div></section>
 <div id="toast" hidden role="status"></div>
 <div class="sheet" id="set" hidden role="dialog" aria-modal="true" aria-label="設定"><div class="pan">
 <h2>⚙︎ 設定</h2>
@@ -436,6 +525,7 @@ function ui(){
   if(cur===-2)$('name').textContent=customName;
   if(cur>=0)$('name').textContent=T[cur].icon+' '+T[cur].name+(busy?'　合成中…':peaks&&!loadedFull?'　（試聽 20 秒）':'');
   media();
+  if(window.npUI)npUI();
 }
 function list(){
   const L=$('list');L.textContent='';
@@ -445,8 +535,8 @@ function list(){
   if(filter==='recent')show.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   for(const t of show){
     const e=document.createElement('div');e.className='t'+(t.id===cur?' cur':'');
-    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small></span></button><button class="inf" aria-label="歌曲資訊">ⓘ</button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="收藏">${favs.includes(t.id)?'♥':'♡'}</button>`;
-    e.children[0].onclick=()=>infoFirst?info(t):playTrack(t.id);
+    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small></span></button><button class="inf" aria-label="歌曲資訊"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="收藏">${favs.includes(t.id)?'♥':'♡'}</button>`;
+    e.children[0].onclick=()=>{if(infoFirst)info(t);else playTrack(t.id)};
     e.children[1].onclick=()=>info(t);
     e.children[2].onclick=()=>{favs=favs.includes(t.id)?favs.filter(x=>x!==t.id):[...favs,t.id];save('qy-fav',favs);list()};
     L.appendChild(e);
@@ -815,5 +905,82 @@ $('bgo').onclick=e=>guard(e.currentTarget,async()=>{
 });
 $('bip').addEventListener('keydown',e=>{if(e.key==='Enter')$('bgo').click()});
 list();ui();featUI();look();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);</script>
+</script>
+<script id="np-js">
+// ===== 正在播放・專屬頁面（額外附加，不改動原本播放邏輯）=====
+const NP=$('np'),npc=$('npwave'),npg=npc.getContext('2d');let npOpen=false,npLast=-9;
+{const B=$('npb');for(let i=0;i<14;i++){const s=document.createElement('i'),z=8+Math.random()*30;
+  s.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*16}s`;B.appendChild(s)}}
+function openNP(){
+  if(cur<0)return;
+  if(!npOpen){npOpen=true;NP.inert=false;NP.classList.add('open');document.documentElement.classList.add('npo');
+    try{history.pushState({np:1},'')}catch{}
+    setTimeout(()=>{try{$('npplay').focus({preventScroll:true})}catch{}},50)}
+  npUI();
+}
+function closeNP(fromPop){
+  if(!npOpen)return;
+  npOpen=false;NP.classList.remove('open');NP.inert=true;document.documentElement.classList.remove('npo');
+  if(!fromPop&&history.state&&history.state.np)try{history.back()}catch{}
+  lastTouch=Date.now();setMini(false);
+}
+function npUI(){
+  if(!npOpen)return;
+  if(cur<0){closeNP();return}
+  const t=T[cur],playing=!au.paused&&!!peaks&&!busy;
+  NP.style.setProperty('--th',t.hue);
+  NP.classList.toggle('pl',playing);
+  if(npLast!==cur){npLast=cur;
+    const a=$('npart');a.style.background=`linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))`;
+    $('npemo').textContent=t.icon;a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');
+    $('npname').textContent=t.name;$('npmood').textContent=t.mood;$('npdes').textContent=DESC[t.id];
+    $('nptheme').textContent=t.theme+'・QY-'+String(t.id+1).padStart(3,'0');
+    const C=$('npchips');C.textContent='';
+    for(const x of [t.bpm+' BPM',KEYS[t.root%12]+(t.minor?' 小調':' 大調'),'青魚海域 Vol.'+(Math.floor(t.id/10)+1)]){const s=document.createElement('span');s.textContent=x;C.appendChild(s)}
+    $('npdur').textContent=len(t)}
+  $('npst').textContent=busy?'合成中…':!peaks?'準備中':!loadedFull?'試聽 20 秒':playing?'播放中':'已暫停';
+  $('npplay').textContent=busy?'…':playing?'❚❚':'▶︎';
+  $('npfav').textContent=favs.includes(t.id)?'♥':'♡';$('npfav').classList.toggle('on',favs.includes(t.id));
+  $('npshuf').classList.toggle('on',shuffle);$('nprep').classList.toggle('on',repeat);
+  if(document.activeElement!==$('npvol'))$('npvol').value=$('vol').value;
+}
+$('full').onclick=()=>{if(cur<0)return toast('先選一首歌，再開全螢幕');openNP()};
+$('npdown').onclick=()=>closeNP();
+$('npinfo').onclick=()=>{if(cur>=0)info(T[cur])};
+$('npplay').onclick=()=>$('play').click();
+$('npprev').onclick=()=>go(-1);$('npnext').onclick=()=>go(1);
+$('npshuf').onclick=()=>{$('shuf').click();npUI()};
+$('nprep').onclick=()=>{$('rep').click();npUI()};
+$('npfav').onclick=()=>{if(cur<0)return;const id=cur;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save('qy-fav',favs);list();npUI()};
+$('npvol').oninput=e=>{$('vol').value=e.target.value;au.volume=+e.target.value;save('qy-vol',+e.target.value)};
+// 拖曳進度
+function npSeek(e){if(!peaks||busy||!isFinite(au.duration))return;const r=npc.getBoundingClientRect();au.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*au.duration}
+npc.onpointerdown=e=>{npc.setPointerCapture(e.pointerId);npSeek(e)};
+npc.onpointermove=e=>{if(npc.hasPointerCapture(e.pointerId))npSeek(e)};
+// 往下滑收起
+{let y0=null;
+NP.addEventListener('touchstart',e=>{y0=NP.querySelector('.npw').scrollTop>0||e.target.closest('input,canvas,button:not(#npdown)')?null:e.touches[0].clientY},{passive:true});
+NP.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>90)closeNP();y0=null},{passive:true});}
+addEventListener('popstate',()=>{if(npOpen)closeNP(true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelector('.sheet:not([hidden])'))closeNP()},true);
+(function npDraw(){
+  if(npOpen){
+    const w=npc.clientWidth,h=npc.clientHeight,r=devicePixelRatio||1;
+    if(npc.width!==Math.round(w*r)){npc.width=Math.round(w*r);npc.height=Math.round(h*r)}
+    npg.setTransform(r,0,0,r,0,0);npg.clearRect(0,0,w,h);
+    const ok=peaks&&!busy,p=ok&&au.duration?au.currentTime/au.duration:0,N=120,bw=w/N,now=performance.now()/400,col=color||(gold?'#ffcf70':'#35e0cf');
+    for(let k=0;k<N;k++){
+      let a=ok?peaks[k]:.1+.08*Math.sin(k*.3+now);
+      if(ok&&!au.paused&&Math.abs(k/N-p)<.04)a*=1+.25*Math.sin(now*4+k);
+      const y=Math.max(4,Math.min(h,a*h));
+      npg.fillStyle=ok&&k/N<p?col:'#ffffff2e';
+      npg.beginPath();npg.roundRect?npg.roundRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y,2):npg.rect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);npg.fill();
+    }
+    $('npcur').textContent=ok?fmt(au.currentTime):'0:00';
+    if(ok&&isFinite(au.duration))$('npdur').textContent=fmt(au.duration);
+  }
+  requestAnimationFrame(npDraw);
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);</script>
 </body></html>
