@@ -94,6 +94,9 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 .vw h3{margin:32px 0 12px;letter-spacing:3px;text-align:center}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px}
 .opt select,.opt button{color:var(--tx);background:#062730;border:1px solid #ffcf7055;border-radius:12px;padding:8px 12px;min-width:110px}
+.opt>span{min-width:0;line-height:1.6}
+.opt>button{flex:none;white-space:nowrap}
+.opt.col>button{white-space:normal}
 .opt :disabled{opacity:.4;cursor:not-allowed}
 #impmsg{font-size:13px;color:var(--mut);margin-top:8px}
 .imp{display:flex;gap:8px;margin-top:8px}
@@ -122,7 +125,7 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 <div class="opt"><span>🖤 黑金主題</span><button id="gold"></button></div>
 <div class="opt col"><span>🎨 自訂顏色<small>波形、播放鍵、按鈕一起換</small></span>
 <div id="sw"></div><label class="pick">自己調色 <input id="cpick" type="color" value="#35e0cf"></label><button id="creset">恢復預設</button></div>
-<div class="opt"><span>✂️ 音樂編輯<small>裁剪、拼接、淡入淡出、變速</small></span><button id="edbtn">開啟</button></div>
+<div class="opt"><span>✂️ 音樂編輯<br><small>裁剪、拼接、淡入淡出、變速</small></span><button id="edbtn">開啟</button></div>
 <h3>🎧 我的音訊</h3>
 <div class="opt"><span>匯入 MP3、WAV 等音訊，自動分析成波形</span><button id="pick"></button></div>
 <input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.weba" multiple hidden>
@@ -987,24 +990,35 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelec
 <style>
 #ed{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 #ed[hidden]{display:none}
+#edbody [hidden],#edinfo:empty{display:none}
 .edw{max-width:640px;margin:auto}
 #ed button,#ed select{min-height:42px;padding:6px 10px;border:1px solid #8885;border-radius:10px;color:inherit;background:#8882}
 #ed button:disabled{opacity:.35}
-#edc{width:100%;height:160px;display:block;background:var(--bg);border:1px solid #8885;border-radius:12px;touch-action:none;margin:8px 0;position:sticky;top:env(safe-area-inset-top);z-index:1}
+#edc{width:100%;height:160px;display:block;background:var(--bg);border:1px solid #8885;border-radius:12px;touch-action:none;margin:8px 0}
 #ed input[type=range]{width:100%}
 .edg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:6px 0 12px}
 #ed h4{margin:6px 0 0}
 #edsrc{width:100%}
-#edinfo{min-height:3em}
+#edinfo{min-height:3em;margin:8px 0;padding:10px 12px;border-radius:12px;background:#8881;font-size:14px}
+#ed .big{width:100%;min-height:56px;background:var(--ac);color:var(--on);border:0;font-weight:700;font-size:16px;margin-bottom:8px}
+#edhome select{width:100%;margin-bottom:8px}
+#edmain[hidden],#edhome[hidden]{display:none}
+#edtop{position:sticky;top:env(safe-area-inset-top);z-index:1;background:var(--bg);padding-bottom:6px}
+#edtr,#edtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:6px 0}
+#ed #edtabs button.on{background:var(--ac);color:var(--on);font-weight:700}
 </style>
 <div id="ed" hidden aria-label="音樂編輯"><div class="edw">
 <button id="edx">← 返回</button><h2>✂️ 音樂編輯</h2>
-<div class="edg"><select id="edsrc" aria-label="選擇音訊"></select><button id="edopen">開啟新檔案</button></div>
-<input id="edfile" type="file" accept="audio/*" hidden>
-<div id="edinfo" aria-live="polite">先選一首歌。在波形上拖曳可以選取範圍，點一下是放游標。</div>
-<canvas id="edc"></canvas>
+<div id="edhome"><p>選一首歌開始剪輯</p>
+<button id="edopen" class="big">📂 從手機選音訊檔</button>
+<select id="edsrc" aria-label="我的音訊"></select><select id="edbuilt" aria-label="內建歌曲"></select></div>
+<input id="edfile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" hidden>
+<div id="edinfo" aria-live="polite"></div>
+<div id="edmain" hidden><div id="edtop"><canvas id="edc"></canvas><div id="edtr"></div></div>
 <input id="edpos" type="range" min="0" max="1000" value="0" aria-label="左右移動波形">
+<div id="edtabs"></div>
 <div id="edbody"></div>
+<button id="ednew">換一首歌</button></div>
 </div></div>
 <script>
 {
@@ -1013,7 +1027,6 @@ let d=null,name='',a=0,b=0,v0=0,v1=1,clip=null,un=[],re=[],ac=null,node=null,t0=
 const len=()=>d?d[0].length:0,tm=n=>{const s=n/SR;return Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0')};
 const say=s=>E('edinfo').textContent=s;
 const info=(m='')=>say(d?name+(dirty?'（未儲存）':'')+'　長度 '+tm(len())+'\n'+(b>a?'選取 '+tm(a)+' – '+tm(b):'游標 '+tm(a)+'（沒有選取時，效果套用整首）')+(m?'　'+m:''):m);
-E('edinfo').style.whiteSpace='pre-line';
 const rng=()=>b>a?[a,b]:[0,len()];
 function draw(){
   const w=C.width=C.clientWidth*2,h=C.height=320,g=C.getContext('2d');if(!d)return;
@@ -1067,8 +1080,8 @@ async function load_(blob,n,mode){
   if(busyE)return;busyE=true;stop();say('讀取中…');
   try{const x=await decode(blob);
     if(mode==='append')commit(join(d,x),len(),len()+x[0].length,'已接在後面');
-    else{d=x;name=n;a=b=0;un=[];re=[];dirty=false;view(0,len());info()}
-  }catch(e){info(e.message==='long'?'目前最多編輯 10 分鐘的音訊':'這個檔案讀不了')}
+    else{d=x;name=n;a=b=0;un=[];re=[];dirty=false;show(true);view(0,len());info('在波形上拖曳可以選取範圍')}
+  }catch(e){info(e.message==='long'?'目前最多編輯 10 分鐘的音訊':'讀取失敗（'+(e.name||'Error')+'）。請換 MP3 或 WAV 檔試試')}
   busyE=false;
 }
 let pickMode='';
@@ -1101,11 +1114,21 @@ const G={
   ['放慢',()=>speed(.8)],['加快',()=>speed(1.25)]],
 '儲存':[['存到我的音訊',save],['下載 WAV',down]]};
 function nudge(s,e){if(!d)return;const k=SR/10;a=Math.max(0,Math.min(len(),a+s*k));b=Math.max(a,Math.min(len(),b+e*k));draw();info()}
-for(const [t,list_] of Object.entries(G)){const h=document.createElement('h4'),g=document.createElement('div');h.textContent=t;g.className='edg';
-  for(const [n,f] of list_){const x=document.createElement('button');x.textContent=n;x.onclick=()=>{if(!d)return info('先選一首歌');if(!busyE)f(x)};g.appendChild(x)}
-  E('edbody').append(h,g)}
+const run=f=>e=>{if(d&&!busyE)f(e.currentTarget)};
+const btn=(p,[n,f])=>{const x=document.createElement('button');x.textContent=n;x.onclick=run(f);p.appendChild(x);return x};
+G['播放'].forEach(i=>btn(E('edtr'),i));delete G['播放'];
+Object.entries(G).forEach(([t,items],k)=>{const g=document.createElement('div'),tab=document.createElement('button');g.className='edg';g.hidden=!!k;
+  tab.textContent=t==='檢視與選取'?'選取':t==='聲音效果'?'效果':t;tab.className=k?'':'on';
+  tab.onclick=()=>{[...E('edbody').children].forEach(c=>c.hidden=c!==g);[...E('edtabs').children].forEach(c=>c.classList.toggle('on',c===tab))};
+  items.forEach(i=>btn(g,i));E('edtabs').appendChild(tab);E('edbody').appendChild(g)});
+function show(on){E('edmain').hidden=!on;E('edhome').hidden=on}
+E('ednew').onclick=()=>{if(safe()){stop();d=null;dirty=false;show(false);say('')}};
+E('edbuilt').add(new Option('從內建歌曲選…',''));T.forEach((t,i)=>E('edbuilt').add(new Option(t.name,i)));
+E('edbuilt').onchange=async e=>{const v=e.target.value;e.target.value='';if(v===''||busyE)return;const t=T[v];say('合成中，請稍等…');
+  try{await load_(wav(await render(t,true)),t.name,'')}catch(err){console.error(err);say('合成失敗，請再選一次')}};
+E('edinfo').style.whiteSpace='pre-line';
 function fill(){const s=E('edsrc');s.textContent='';s.add(new Option('從我的音訊選…',''));imps.forEach((it,i)=>s.add(new Option(it.name,i)))}
-E('edbtn').onclick=()=>{au.pause();fill();E('ed').hidden=false;draw()};
+E('edbtn').onclick=()=>{au.pause();fill();E('ed').hidden=false;if(!d)say('');draw()};
 E('edx').onclick=()=>{stop();E('ed').hidden=true};
 addEventListener('resize',()=>{if(!E('ed').hidden)draw()});
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
