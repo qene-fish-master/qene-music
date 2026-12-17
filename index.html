@@ -122,6 +122,7 @@ html.gold .hero h1{background-image:linear-gradient(100deg,#fff 10%,#ffcf70 55%,
 <div class="opt"><span>🖤 黑金主題</span><button id="gold"></button></div>
 <div class="opt col"><span>🎨 自訂顏色<small>波形、播放鍵、按鈕一起換</small></span>
 <div id="sw"></div><label class="pick">自己調色 <input id="cpick" type="color" value="#35e0cf"></label><button id="creset">恢復預設</button></div>
+<div class="opt"><span>✂️ 音樂編輯<small>裁剪、拼接、淡入淡出、變速</small></span><button id="edbtn">開啟</button></div>
 <h3>🎧 我的音訊</h3>
 <div class="opt"><span>匯入 MP3、WAV 等音訊，自動分析成波形</span><button id="pick"></button></div>
 <input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.weba" multiple hidden>
@@ -983,4 +984,131 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelec
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);</script>
+<style>
+#ed{position:fixed;inset:0;z-index:4;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+#ed[hidden]{display:none}
+.edw{max-width:640px;margin:auto}
+#ed button,#ed select{min-height:42px;padding:6px 10px;border:1px solid #8885;border-radius:10px;color:inherit;background:#8882}
+#ed button:disabled{opacity:.35}
+#edc{width:100%;height:160px;display:block;background:var(--bg);border:1px solid #8885;border-radius:12px;touch-action:none;margin:8px 0;position:sticky;top:env(safe-area-inset-top);z-index:1}
+#ed input[type=range]{width:100%}
+.edg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:6px 0 12px}
+#ed h4{margin:6px 0 0}
+#edsrc{width:100%}
+#edinfo{min-height:3em}
+</style>
+<div id="ed" hidden aria-label="音樂編輯"><div class="edw">
+<button id="edx">← 返回</button><h2>✂️ 音樂編輯</h2>
+<div class="edg"><select id="edsrc" aria-label="選擇音訊"></select><button id="edopen">開啟新檔案</button></div>
+<input id="edfile" type="file" accept="audio/*" hidden>
+<div id="edinfo" aria-live="polite">先選一首歌。在波形上拖曳可以選取範圍，點一下是放游標。</div>
+<canvas id="edc"></canvas>
+<input id="edpos" type="range" min="0" max="1000" value="0" aria-label="左右移動波形">
+<div id="edbody"></div>
+</div></div>
+<script>
+{
+const E=id=>document.getElementById(id),C=E('edc'),SR=44100,MAXS=600*SR;
+let d=null,name='',a=0,b=0,v0=0,v1=1,clip=null,un=[],re=[],ac=null,node=null,t0=0,from=0,to=0,loop=false,dirty=false,busyE=false;
+const len=()=>d?d[0].length:0,tm=n=>{const s=n/SR;return Math.floor(s/60)+':'+(s%60).toFixed(2).padStart(5,'0')};
+const say=s=>E('edinfo').textContent=s;
+const info=(m='')=>say(d?name+(dirty?'（未儲存）':'')+'　長度 '+tm(len())+'\n'+(b>a?'選取 '+tm(a)+' – '+tm(b):'游標 '+tm(a)+'（沒有選取時，效果套用整首）')+(m?'　'+m:''):m);
+E('edinfo').style.whiteSpace='pre-line';
+const rng=()=>b>a?[a,b]:[0,len()];
+function draw(){
+  const w=C.width=C.clientWidth*2,h=C.height=320,g=C.getContext('2d');if(!d)return;
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--ac'),span=v1-v0,X=n=>(n-v0)/span*w;
+  g.fillStyle=col;g.globalAlpha=.25;if(b>a)g.fillRect(X(a),0,X(b)-X(a),h);g.globalAlpha=1;
+  for(let x=0;x<w;x+=2){let m=0;const s=Math.floor(v0+x/w*span),e=Math.min(len(),v0+(x+2)/w*span),st=Math.max(1,(e-s)/80|0);
+    for(let i=s;i<e;i+=st)m=Math.max(m,Math.abs(d[0][i]),Math.abs(d[1][i]));g.fillRect(x,h/2-m*h/2,1.5,m*h+1)}
+  g.fillStyle='#fff';g.fillRect(X(a),0,2,h);if(b>a)g.fillRect(X(b),0,2,h);
+  if(node){let p=from+(ac.currentTime-t0)*SR;if(loop)p=from+(p-from)%(to-from);g.fillStyle='#ff5a7a';g.fillRect(X(p),0,3,h);requestAnimationFrame(draw)}
+}
+function view(s,z){z=Math.max(Math.min(len(),SR/10),Math.min(len(),z));v0=Math.max(0,Math.min(len()-z,s));v1=v0+z;E('edpos').value=len()>z?v0/(len()-z)*1000:0;draw()}
+const at=e=>{const r=C.getBoundingClientRect();return Math.round(Math.max(0,Math.min(len(),v0+(e.clientX-r.left)/r.width*(v1-v0))))};
+let anchor=0;
+C.onpointerdown=e=>{if(!d)return;stop();C.setPointerCapture(e.pointerId);const p=at(e),near=(v1-v0)*.03;
+  anchor=b>a&&Math.abs(p-a)<near?b:b>a&&Math.abs(p-b)<near?a:p;a=Math.min(anchor,p);b=Math.max(anchor,p);draw();info()};
+C.onpointermove=e=>{if(!d||!C.hasPointerCapture(e.pointerId))return;const p=at(e);a=Math.min(anchor,p);b=Math.max(anchor,p);if(b-a<(v1-v0)*.01)b=a;draw();info()};
+E('edpos').oninput=e=>{if(d)view(e.target.value/1000*(len()-(v1-v0)),v1-v0)};
+function stop(){if(node){node.onended=null;node.stop();node=null;draw()}}
+function play(sel){
+  if(!d)return;stop();au.pause();ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  from=sel?rng()[0]:a<len()?a:0;to=sel?rng()[1]:len();
+  const buf=ac.createBuffer(2,len(),SR);buf.getChannelData(0).set(d[0]);buf.getChannelData(1).set(d[1]);
+  node=ac.createBufferSource();node.buffer=buf;node.connect(ac.destination);
+  if(loop){node.loop=true;node.loopStart=from/SR;node.loopEnd=to/SR;node.start(0,from/SR)}else node.start(0,from/SR,(to-from)/SR);
+  t0=ac.currentTime;node.onended=()=>{node=null;draw()};draw();
+}
+const snap=()=>({d,a,b});
+function commit(nd,na,nb,msg){
+  if(!nd[0].length)return info('不能把整首刪光');
+  if(nd[0].length>MAXS)return info('超過 10 分鐘上限');
+  stop();un.push(snap());re=[];while(un.length>1&&un.reduce((s,u)=>s+u.d[0].length,0)>MAXS*3)un.shift();
+  d=nd;a=na;b=nb;dirty=true;view(0,len());info(msg);
+}
+function swap(x,y){if(!x.length)return info('沒有上一步了');stop();y.push(snap());({d,a,b}=x.pop());dirty=true;view(0,len());info()}
+const join=(...p)=>[0,1].map(c=>{const o=new Float32Array(p.reduce((s,x)=>s+x[c].length,0));let i=0;for(const x of p){o.set(x[c],i);i+=x[c].length}return o});
+const cut=(s,e)=>d.map(x=>x.subarray(s,e));
+function fx(f,msg){const [s,e]=rng(),n=d.map(x=>x.slice());for(const x of n){const r=x.subarray(s,e);for(let i=0;i<r.length;i++)r[i]=f(r[i],i,r.length)}commit(n,a,b,msg)}
+const need=()=>b>a||(info('請先在波形上拖曳選取'),false);
+function speed(r){const [s,e]=rng(),n=Math.round((e-s)/r);if(len()-(e-s)+n>MAXS)return info('超過 10 分鐘上限');
+  const mid=d.map(x=>{const o=new Float32Array(n);for(let i=0;i<n;i++){const p=s+i*r,j=p|0;o[i]=x[j]+((x[Math.min(j+1,e-1)]||0)-x[j])*(p-j)}return o});
+  commit(join(cut(0,s),mid,cut(e,len())),s,s+n,'已變速（音高也會跟著變）')}
+async function decode(blob){
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(2,1,SR),ab=await blob.arrayBuffer();
+  const u=await new Promise((ok,no)=>{const r=c.decodeAudioData(ab,ok,no);if(r&&r.catch)r.catch(no)});
+  if(u.length>MAXS)throw new Error('long');
+  return [0,1].map(i=>u.getChannelData(Math.min(i,u.numberOfChannels-1)).slice());
+}
+let sure=0;
+const safe=()=>{if(!dirty||Date.now()-sure<5000)return true;sure=Date.now();info('還沒儲存！5 秒內再做一次就放棄修改');return false};
+async function load_(blob,n,mode){
+  if(busyE)return;busyE=true;stop();say('讀取中…');
+  try{const x=await decode(blob);
+    if(mode==='append')commit(join(d,x),len(),len()+x[0].length,'已接在後面');
+    else{d=x;name=n;a=b=0;un=[];re=[];dirty=false;view(0,len());info()}
+  }catch(e){info(e.message==='long'?'目前最多編輯 10 分鐘的音訊':'這個檔案讀不了')}
+  busyE=false;
+}
+let pickMode='';
+const pick=m=>{pickMode=m;E('edfile').click()};
+E('edfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load_(f,f.name.replace(/\.[^.]+$/,''),pickMode)};
+E('edopen').onclick=()=>{if(safe())pick('')};
+E('edsrc').onchange=e=>{const it=imps[e.target.value];e.target.value='';if(it&&safe())load_(it.blob,it.name,'')};
+const out=()=>wav({length:len(),sampleRate:SR,getChannelData:c=>d[c]});
+async function save(){
+  const it={id:Date.now()+'-'+Math.random(),name:name+'（編輯）',blob:out(),dur:len()/SR,peaks:peaksOf(d)};
+  imps.push(it);impList();
+  try{await dbDo('readwrite',s=>s.put(it));dirty=false;fill();info('已存到「我的音訊」')}catch{info('瀏覽器存不下，請改用「下載 WAV」')}
+}
+function down(){const l=document.createElement('a'),u=URL.createObjectURL(out());l.href=u;l.download=name+'.wav';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);info('已送出下載')}
+const G={
+'播放':[['▶︎ 播放',()=>play()],['▶︎ 選取段',()=>play(true)],['■ 停止',stop],['🔁 循環：關',e=>{loop=!loop;e.textContent='🔁 循環：'+(loop?'開':'關');stop()}]],
+'檢視與選取':[['放大',()=>view((a+(b>a?b:a))/2-(v1-v0)/4,(v1-v0)/2)],['縮小',()=>view(v0-(v1-v0)/2,(v1-v0)*2)],['全選',()=>{a=0;b=len();draw();info()}],['取消選取',()=>{b=a;draw();info()}],
+  ['起點 −0.1秒',()=>nudge(-1,0)],['起點 +0.1秒',()=>nudge(1,0)],['終點 −0.1秒',()=>nudge(0,-1)],['終點 +0.1秒',()=>nudge(0,1)]],
+'剪輯':[['↶ 復原',()=>swap(un,re)],['↷ 重做',()=>swap(re,un)],
+  ['只保留選取',()=>need()&&commit(join(cut(a,b)),0,0,'已裁剪')],['刪除選取',()=>need()&&commit(join(cut(0,a),cut(b,len())),a,a,'已刪除')],
+  ['複製',()=>{if(need()){clip=join(cut(a,b));info('已複製')}}],['剪下',()=>{if(need()){const k=join(cut(a,b));if(b-a<len())clip=k;commit(join(cut(0,a),cut(b,len())),a,a,'已剪下')}}],
+  ['貼上',()=>clip?commit(join(cut(0,a),clip,cut(b>a?b:a,len())),a,a+clip[0].length,'已貼上'):info('先複製或剪下')],
+  ['疊音混合',()=>{if(!clip)return info('先複製一段');const n=d.map((x,c)=>{const o=new Float32Array(Math.max(len(),a+clip[c].length));o.set(x);clip[c].forEach((v,i)=>o[a+i]=Math.max(-1,Math.min(1,o[a+i]+v)));return o});commit(n,a,a+clip[0].length,'已混合')}],
+  ['插入 1 秒空白',()=>commit(join(cut(0,a),[new Float32Array(SR),new Float32Array(SR)],cut(a,len())),a,a+SR,'已插入')],
+  ['接上另一首',()=>pick('append')]],
+'聲音效果':[['淡入',()=>fx((v,i,n)=>v*i/n,'已淡入')],['淡出',()=>fx((v,i,n)=>v*(1-i/n),'已淡出')],
+  ['音量 +',()=>fx(v=>Math.max(-1,Math.min(1,v*1.25)),'音量加大')],['音量 −',()=>fx(v=>v*.8,'音量降低')],
+  ['音量最佳化',()=>{const [s,e]=rng();let p=0;for(const x of d)for(let i=s;i<e;i++)p=Math.max(p,Math.abs(x[i]));p?fx(v=>v*.98/p,'已調到最大不破音'):info('這段是靜音')}],
+  ['靜音',()=>fx(()=>0,'已靜音')],['倒轉',()=>{const [s,e]=rng(),n=d.map(x=>x.slice());n.forEach(x=>x.subarray(s,e).reverse());commit(n,a,b,'已倒轉')}],
+  ['放慢',()=>speed(.8)],['加快',()=>speed(1.25)]],
+'儲存':[['存到我的音訊',save],['下載 WAV',down]]};
+function nudge(s,e){if(!d)return;const k=SR/10;a=Math.max(0,Math.min(len(),a+s*k));b=Math.max(a,Math.min(len(),b+e*k));draw();info()}
+for(const [t,list_] of Object.entries(G)){const h=document.createElement('h4'),g=document.createElement('div');h.textContent=t;g.className='edg';
+  for(const [n,f] of list_){const x=document.createElement('button');x.textContent=n;x.onclick=()=>{if(!d)return info('先選一首歌');if(!busyE)f(x)};g.appendChild(x)}
+  E('edbody').append(h,g)}
+function fill(){const s=E('edsrc');s.textContent='';s.add(new Option('從我的音訊選…',''));imps.forEach((it,i)=>s.add(new Option(it.name,i)))}
+E('edbtn').onclick=()=>{au.pause();fill();E('ed').hidden=false;draw()};
+E('edx').onclick=()=>{stop();E('ed').hidden=true};
+addEventListener('resize',()=>{if(!E('ed').hidden)draw()});
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+}
+</script>
 </body></html>
