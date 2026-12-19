@@ -29,11 +29,15 @@ header{display:flex;align-items:center;justify-content:space-between;padding-top
 .logo svg{width:46px;height:32px}
 #moreBtn{padding:9px 18px;border-radius:99px;background:linear-gradient(100deg,#ffe3a1,var(--gold));color:#3b2a00;font-weight:700;box-shadow:0 4px 24px #ffcf7040}
 .hb{display:flex;gap:8px;align-items:center}
-#setBtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);font-size:22px;line-height:1}
-@media(max-width:400px){.logo{font-size:17px;letter-spacing:1px;gap:6px}.logo svg{width:34px}#moreBtn{padding:9px 12px}}
+#setBtn,#langBtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);font-size:22px;line-height:1}#langBtn{font-size:14px;font-weight:700}
+@media(max-width:400px){.logo{font-size:17px;letter-spacing:1px;gap:6px}.logo svg{width:34px}#moreBtn{padding:9px 12px}#setBtn,#langBtn{width:36px;height:36px}#setBtn{font-size:19px}#langBtn{font-size:13px}.hb{gap:6px}}
 .hero{text-align:center;padding:52px 0 34px}
 .hero h1{font-size:clamp(34px,7vw,58px);line-height:1.2;letter-spacing:6px;background:linear-gradient(100deg,#fff 10%,var(--ac) 55%,#7fb8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:12px;letter-spacing:2px}
+html.en body *{letter-spacing:.3px!important}html.en .hero h1{font-size:clamp(30px,6vw,50px);letter-spacing:0!important}
+#entest{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;padding:10px 12px 10px 14px;border-radius:14px;border:1px solid #ffcf7055;background:#ffcf7014;color:var(--gold);font-size:13px;line-height:1.5}
+#slrow{flex-wrap:wrap;gap:8px}#slang{display:flex;gap:6px;flex-wrap:wrap}#slang button{padding:7px 12px;border-radius:12px;border:1px solid var(--line);color:var(--mut);font-size:13px}#slang button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+#entest span{flex:1}#entest button{flex:none;padding:0 6px;font-size:20px;line-height:1;color:var(--mut)}
 </style>
 <header>
 <div class="logo"><svg viewBox="0 0 46 32" aria-hidden="true"><path d="M4 16C14 0 30 2 36 16 30 30 14 32 4 16Z" fill="#35e0cf"/><path d="M34 16 45 5V27Z" fill="#7fb8ff"/><circle cx="14" cy="13" r="2.6" fill="#03151c"/></svg>青魚音樂</div>
@@ -41,6 +45,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding-top
 </header>
 <main>
 <div class="hero"><h1>潛進海的聲音</h1><p>40 首原創純音樂・還有 50 種音效庫・沒有人聲・沒有廣告</p></div>
+<div id="entest" hidden role="note"><span>🧪 English version — still in testing. If you spot any English mistakes, please just ignore them. The "更多功能" (More Features) section is Chinese only for now.</span><button id="entestx" aria-label="Dismiss">×</button></div>
 
 <style>
 #themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
@@ -248,8 +253,10 @@ transform:scale(.86);transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shado
 .npk #npfav.on{color:#ff7d9c}
 .npk #npplay{width:76px;height:76px;font-size:28px;background:var(--ac);color:var(--on);box-shadow:0 10px 36px hsl(var(--th) 90% 50%/.5)}
 .npk #npprev,.npk #npnext{font-size:24px;color:var(--tx)}
-.npv{flex:none;display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--mut);font-size:15px}
-#npvol{flex:1;accent-color:var(--ac)}
+.npv{flex:none;display:grid;grid-template-columns:1fr minmax(0,320px) 1fr;align-items:center;gap:10px;margin-top:8px;color:var(--mut);font-size:15px}
+.npv #npfav{justify-self:start}
+.npvc{display:flex;align-items:center;gap:10px;justify-content:center}
+#npvol{flex:1;min-width:0;accent-color:var(--ac)}
 @media(max-width:560px){.npv{display:none}}
 @media(max-height:600px){#npdes,.npc{display:none}.npa{--s:min(40vh,240px)}.npk #npplay{width:62px;height:62px}}
 /* 全螢幕安全區 */
@@ -314,7 +321,7 @@ html.npo #bar,html.npo #orb{display:none}
 <button id="npplay" aria-label="播放或暫停">▶︎</button>
 <button id="npnext" aria-label="下一首">⏭︎</button><button id="nprep" aria-label="單曲循環">🔂</button>
 </div>
-<div class="npv"><button id="npfav" aria-label="收藏" style="font-size:22px;width:36px">♡</button>🔈<input id="npvol" type="range" min="0" max="1" step=".01" aria-label="音量">🔊</div>
+<div class="npv"><button id="npfav" aria-label="收藏" style="font-size:22px;width:36px">♡</button><div class="npvc">🔈<input id="npvol" type="range" min="0" max="1" step=".01" aria-label="音量">🔊</div><span aria-hidden="true"></span></div>
 </div></section>
 
 <style>
@@ -351,6 +358,10 @@ html.npo #bar,html.npo #orb{display:none}
 #fsed input[type=range]{flex:1;accent-color:var(--ac);min-width:0}
 #fsed .sg2{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 #fsed .sg2 button,#fsed .fb{border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;min-height:38px;background:#ffffff0c}
+#fsed select,#fsed input[data-kp]{flex:1;min-width:0;min-height:38px;background:#ffffff0c;color:inherit;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:inherit;font-size:14px}
+#fsed select option{color:#111;background:#fff}
+#fsed .ck label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:38px;padding:0 6px}
+#fsed .ck input{width:20px;height:20px}
 #fsed .sg2 button.on{background:var(--ac);color:var(--on);border-color:transparent;font-weight:700}
 #fsed .fbar{display:flex;gap:8px;margin-top:10px}
 #fsed .fbar button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line)}
@@ -367,18 +378,19 @@ html.fse .nps{flex:none;min-height:calc(min(74vw,42vh,340px) * var(--cs,1) + 28p
 <label class="fr"><span>標籤</span><input type="text" id="fsg" maxlength="60" placeholder="用逗號分開，例如：現場, 2026, 吉他"></label>
 <div class="fr"><span>封面</span><div class="sg2"><input type="text" id="fse" maxlength="4" style="flex:none;width:4.2em;text-align:center" placeholder="🎧"><button id="fsimg">選圖片</button><button id="fsnoimg">移除圖片</button></div></div>
 <input type="file" id="fsfile" accept="image/*" hidden>
-<div class="fr"><span>顏色</span><input type="range" id="fsh" min="0" max="360"></div>
-<div class="fr"><span>版型</span><div class="sg2" data-k="lay"><button data-v="center">置中</button><button data-v="left">靠左</button></div></div>
-<div class="fr"><span>封面形狀</span><div class="sg2" data-k="shape"><button data-v="sq">圓角方形</button><button data-v="rd">圓形</button><button data-v="box">方形</button></div></div>
-<div class="fr"><span>封面大小</span><input type="range" id="fscs" min="60" max="110" step="5"></div>
-<div class="fr"><span>標題大小</span><input type="range" id="fsts" min="70" max="140" step="5"></div>
-<div class="fr"><span>背景</span><div class="sg2" data-k="bg"><button data-v="grad">漸層</button><button data-v="blur">封面模糊</button><button data-v="full">封面滿版</button><button data-v="plain">純色</button></div></div>
-<div class="fr"><span>顯示</span><div class="sg2" id="fstog"><button data-t="des">簡介</button><button data-t="chips">標籤</button><button data-t="bub">泡泡</button><button data-t="wave">波形</button></div></div>
+<label class="fr"><span>顏色（0–360）</span><input type="text" readonly inputmode="none" data-kp="num" data-label="顏色" id="fsh" data-min="0" data-max="360" data-step="1"></label>
+<label class="fr"><span>版型</span><select id="fslay"><option value="center">置中</option><option value="left">靠左</option></select></label>
+<label class="fr"><span>封面形狀</span><select id="fsshape"><option value="sq">圓角方形</option><option value="rd">圓形</option><option value="box">方形</option></select></label>
+<label class="fr"><span>封面大小（60–110 %）</span><input type="text" readonly inputmode="none" data-kp="num" data-label="封面大小 %" id="fscs" data-min="60" data-max="110" data-step="5"></label>
+<label class="fr"><span>標題大小（70–140 %）</span><input type="text" readonly inputmode="none" data-kp="num" data-label="標題大小 %" id="fsts" data-min="70" data-max="140" data-step="5"></label>
+<label class="fr"><span>背景</span><select id="fsbg"><option value="grad">漸層</option><option value="blur">封面模糊</option><option value="full">封面滿版</option><option value="plain">純色</option></select></label>
+<div class="fr"><span>顯示</span><div class="sg2 ck" id="fstog"><label><input type="checkbox" data-t="des">簡介</label><label><input type="checkbox" data-t="chips">標籤</label><label><input type="checkbox" data-t="bub">泡泡</label><label><input type="checkbox" data-t="wave">波形</label></div></div>
 <div class="fbar"><button id="fsreset">恢復預設</button><button class="ok" id="fsdone">完成</button></div>
 </div></section>
 <div id="toast" hidden role="status"></div>
 <div class="sheet" id="set" hidden role="dialog" aria-modal="true" aria-label="設定"><div class="pan">
 <h2>⚙︎ 設定</h2>
+<div class="row" id="slrow"><span id="sllab">語言 / Language</span><div id="slang" role="group" aria-label="Language"><button data-l="zh">中文（繁體中文）</button><button data-l="en">English（英文）</button></div></div>
 <label class="row"><span>音量</span><input id="svol" type="range" min="0" max="1" step=".01"></label>
 <div class="row"><span>點歌曲時先顯示簡介<br><small>關掉就會直接播放</small></span><button id="sinfo"></button></div>
 <h4>播放器</h4>
@@ -442,6 +454,10 @@ html.fse .nps{flex:none;min-height:calc(min(74vw,42vh,340px) * var(--cs,1) + 28p
 </div></div>
 
 <script>
+const LANG=(()=>{try{const s=localStorage.getItem('qy-lang');if(s==='en'||s==='zh')return s}catch{}return 'zh'})();
+const EN=LANG==='en';
+const D={"青魚音樂": "Qene Fish Music", "設定": "Settings", "潛進海的聲音": "Dive into the sound of the sea", "40 首原創純音樂・還有 50 種音效庫・沒有人聲・沒有廣告": "40 original instrumentals・50 sound effects・No vocals・No ads", "放鬆": "Relax", "專注": "Focus", "活力": "Energy", "助眠": "Sleep", "10 首": "10 tracks", "搜尋歌名、曲風或主題": "Search title, genre or theme", "搜尋歌曲": "Search songs", "全部": "All", "🕘 最近播放": "🕘 Recent", "♥ 收藏": "♥ Favorites", "這裡還沒有歌，點歌曲旁邊的 ♡ 就能收藏。": "No songs here yet. Tap ♡ next to a song to save it.", "歌曲資訊": "Song info", "收藏": "Favorite", "展開播放器": "Expand player", "選歌開始聽": "Pick a song", "選一首歌開始聽": "Pick a song to start listening", "隨機播放": "Shuffle", "上一首": "Previous", "播放或暫停": "Play or pause", "下一首": "Next", "單曲循環": "Repeat one", "全螢幕播放頁": "Full-screen player", "開啟全螢幕播放頁": "Open full-screen player", "音量": "Volume", "關閉": "Close", "返回": "Back", "正在播放": "Now playing", "收起播放頁": "Collapse player", "切換 CD 模式": "Toggle CD mode", "CD 模式": "CD mode", "準備中": "Preparing", "播放進度": "Playback position", "⚙︎ 設定": "⚙︎ Settings", "點歌曲時先顯示簡介": "Show song info before playing", "關掉就會直接播放": "When off, songs play right away", "播放器": "Player", "播放器自動縮小": "Auto-shrink player", "沒播放時縮成右下角圓圈": "Shrinks to a small circle at the bottom right when idle", "幾秒後縮小": "Shrink after", "3 秒": "3 sec", "5 秒": "5 sec", "10 秒": "10 sec", "30 秒": "30 sec", "播放": "Playback", "自動播放下一首": "Autoplay next song", "下滑收起播放頁": "Swipe down to collapse player", "轉 CD 時建議關閉，才不會誤收起來": "Turn off while spinning the CD so it does not collapse by accident", "一律開啟": "Always on", "轉 CD 時關閉": "Off while spinning CD", "一律關閉": "Always off", "外觀": "Appearance", "歌單字體大小": "Song list text size", "標準": "Standard", "大": "Large", "特大": "Extra large", "精簡歌單": "Compact list", "減少動畫": "Reduce motion", "通知": "Notifications", "背景播放中斷時通知我": "Notify me when background playback is interrupted", "帳號與資料": "Account & data", "資料備份": "Data backup", "匯出或匯入收藏和設定的檔案": "Export or import a file of your favorites and settings", "開啟": "Open", "收藏的歌": "Favorite songs", "所有設定": "All settings", "收藏和最近播放不會動到": "Favorites and recent plays are kept", "說明與條款": "Help & terms", "常見問題 FAQ": "FAQ", "查看": "View", "使用說明": "User guide", "免責聲明": "Disclaimer", "全部重置": "Reset everything", "清除收藏、設定、匯入的音訊，恢復成剛安裝的樣子": "Clears favorites, settings and imported audio — back to a fresh install", "曲庫": "Library", "40 首原創純音樂": "40 original instrumentals", "更多資訊": "More info", "前往網站 ↗": "Visit website ↗", "📜 使用條款": "📜 Terms of Use", "第一次使用前，請先閱讀以下內容。": "Please read the following before you start. (The English version is still in testing — please ignore any mistakes.)", "我已經閱讀完畢，也知道並同意以上內容": "I have read, understand and agree to the above", "繼續": "Continue", "歡迎來到青魚音樂": "Welcome to Qene Fish Music", "40 首原創純音樂，陪你睡前放鬆、專注、發呆。": "40 original instrumentals to help you unwind, focus, or simply daydream.", "也可以匯入自己的音訊，用「音樂編輯」剪一剪。": "You can also import your own audio and trim it with the music editor (音樂編輯).", "需要幫忙時，到「⚙︎ 設定」看使用說明。": "Need help? Open the user guide in \"⚙︎ Settings\".", "開始使用": "Get started", "📖 查看使用說明": "📖 View the user guide", "💾 資料備份": "💾 Data backup", "匯出": "Export", "用密碼保護": "Protect with a password", "開啟後，匯入時才會要求輸入密碼": "When on, a password is required to import", "設定密碼（至少 6 個字）": "Set a password (at least 6 characters)", "再輸入一次密碼": "Enter the password again", "下載備份檔": "Download backup file", "匯入": "Import", "選擇備份檔": "Choose backup file", "這個備份檔的密碼": "Password for this backup file", "備份內容：收藏、最近播放、顏色和所有設定。匯入會覆蓋這台裝置上的這些資料；匯入的音訊檔不在備份裡。忘記密碼就打不開備份檔，沒辦法找回。": "Backup contents: favorites, recent plays, colors and all settings. Importing overwrites this data on this device. Imported audio files are not included in the backup. If you forget the password, the backup cannot be opened or recovered.", "關": "Off", "開": "On", "播放失敗，請再點一次": "Playback failed — please tap again", "　合成中…": "・Generating…", "　（試聽 20 秒）": "・(20-sec preview)", "找不到符合的歌，換個關鍵字試試。": "No matching songs. Try a different keyword.", "這裡還沒有收藏的歌，點歌曲旁邊的 ♡ 就能收藏。": "No favorites yet. Tap ♡ next to a song to save it.", "還沒有播放紀錄。": "No play history yet.", "這個組合沒有歌，換個主題或分類看看。": "No songs match this combination. Try another theme or tab.", "片長": "Length", "專輯": "Album", "編號": "No.", "主題": "Theme", "曲風": "Genre", "速度": "Tempo", "調性": "Key", "發行": "Released", "青魚海域": "Qene Fish Sea", " 小調": " minor", " 大調": " major", "2026 年 12 月": "December 2026", "▶︎ 播放": "▶︎ Play", "背景播放中斷了，點一下回來繼續聽": "Background playback was interrupted. Tap to come back and keep listening.", "剛剛背景播放中斷了，按 ▶︎ 繼續聽": "Background playback was interrupted. Press ▶︎ to continue.", "要安裝成網頁 App 才能開": "Install it as a web app to turn this on", "通知被擋住了，請到系統設定允許": "Notifications are blocked — please allow them in system settings", "第一次播放時請按「允許」": "Tap \"Allow\" the first time you play", "再按一次確定": "Tap again to confirm", "還原預設": "Restore defaults", "再按一次確定清除": "Tap again to clear", "清除（": "Clear (", " 首）": ")", "再按一次，全部清除": "Tap again to clear everything", "重置中…": "Resetting…", "試聽結束": "Preview ended", "載入中 ": "Loading ", "合成中 ": "Generating ", "　合成中 ": "・Generating ", "合成中…": "Generating…", "試聽 20 秒": "20-sec preview", "播放中": "Playing", "已暫停": "Paused", "CD 模式：開，可以用手指轉光碟": "CD mode on — spin the disc with your finger", "CD 模式：關": "CD mode off", "歌曲載入完成後才能轉光碟": "You can spin the disc once the song has loaded", "先選一首歌，再開全螢幕": "Pick a song first, then open full screen", "這個瀏覽器不能用加密功能（需要 https 網址）": "This browser can't use encryption (an https address is required)", "發生錯誤：": "Error: ", "再按一次確定覆蓋目前資料": "Tap again to overwrite current data", "解鎖並匯入": "Unlock and import", "密碼至少要 6 個字": "The password must be at least 6 characters", "兩次輸入的密碼不一樣": "The two passwords don't match", "加密中…": "Encrypting…", "青魚備份-": "qene-fish-backup-", "-密碼": "-password", "已取消": "Cancelled", "已匯出": "Exported", "已下載": "Downloaded", "（有密碼保護）": " (password protected)", "（沒有密碼保護，檔案任何人都能打開）": " (not password protected — anyone can open this file)", "（沒有密碼保護）": " (not password protected)", "這個檔案太大，不像備份檔": "This file is too large to be a backup file", "讀不出來，這不是備份檔": "Can't read it — this isn't a backup file", "這不是青魚音樂的備份檔": "This isn't a Qene Fish Music backup file", "備份檔內容不完整": "The backup file is incomplete", "已匯入，重新載入中…": "Imported. Reloading…", "請輸入這個備份檔的密碼": "Please enter the password for this backup file", "驗證中…": "Verifying…", "密碼不對": "Wrong password", "密碼正確。": "Password correct. ", "再按一次，就會用備份檔覆蓋這台裝置上的資料。": "Tap again to overwrite the data on this device with the backup file."};
+const tr=s=>EN&&Object.prototype.hasOwnProperty.call(D,s)?D[s]:s;
 // name, mood, emoji, hue, bpm, root(midi), minor?, progression, drums(0 none,1 soft,2 beat), wave
 const T=[
 ['青魚初醒','清晨・輕柔','🐟',175,78,60,0,[0,4,5,3],1,'triangle'],
@@ -487,9 +503,12 @@ const T=[
 ].map((a,i)=>({id:i,name:a[0],mood:a[1],icon:a[2],hue:a[3],bpm:a[4],root:a[5],minor:a[6],prog:a[7],drums:a[8],wave:a[9]}));
 const TH=['放鬆','助眠','專注','放鬆','活力','助眠','活力','放鬆','專注','活力','活力','放鬆','放鬆','放鬆','放鬆','放鬆','放鬆','放鬆','專注','專注','專注','專注','專注','專注','專注','專注','活力','活力','活力','活力','活力','活力','助眠','助眠','助眠','助眠','助眠','助眠','助眠','助眠'];T.forEach(t=>t.theme=TH[t.id]);
 const DESC=["第一道陽光穿過水面，一條小青魚慢慢睜開眼睛。", "水母提著月光在黑暗裡漂，適合什麼都不想的夜晚。", "珊瑚叢裡的午後時光，配一本書剛剛好。", "把想說的話寫下來，交給下一道浪送出去。", "海底一千公尺的廣播電台，今晚也準時開播。", "巨鯨緩緩沉向海底，把一生還給大海。", "成千上萬的魚群亮起霓虹，跟著節拍轉彎。", "腳下的沙裡藏著星星，每踩一步就亮一下。", "雨點敲著退潮後的石頭，小螃蟹躲著聽歌。", "船頭指向極光，沒有終點也沒關係。", "龍宮點滿紅燈籠，五聲音階陪你吃這一席。", "繞了很遠的路，終於看見家的那盞燈。", "椰子樹的影子搖來搖去，像有人輕輕推著搖籃。", "風經過窗邊的貝殼，替下午茶配了一段音樂。", "海龜從不趕時間，今天你也可以不用。", "帶一點薄荷味的風，把腦袋裡的雜訊吹散。", "碼頭被夕陽染成橘色，適合坐著晃腳。", "週末冒出來的一串泡泡，每一顆都是好心情。", "章魚用八隻手翻八本書，你專心看一本就好。", "思緒像墨水在水裡散開，慢慢變成句子。", "燈塔一圈一圈地轉，陪你把待辦一條一條劃掉。", "全世界最安靜的圖書館，只聽得到水流聲。", "咖啡香跟著漲潮漫進來，續杯不用錢。", "卡關的時候看看羅盤，答案通常在下一個方向。", "簡單、透明、剛剛好，像一個乾淨的魚缸。", "攤開地圖熬一場夜，和你一起把航線畫完。", "飛魚躍出水面的那三秒，全力衝刺。", "海豚包下整片海灣開派對，你也在名單上。", "旗魚劃過去只留下一道電光，跑步時請小心超速。", "螃蟹投下最後一枚代幣，這一關一定要過。", "踩上滑板從浪尖往下衝，風會幫你喊出聲。", "港灣上空炸開整片煙火，適合夜騎時開大聲。", "小海馬捲著海草睡著了，請把腳步放輕。", "整片深藍蓋到下巴，今天就到這裡。", "銀河倒進海裡，潮水一進一退都是星光。", "珍珠在貝殼裡做了一個很長很圓的夢。", "霧把小島藏起來，也把煩惱一起藏起來。", "沉船裡還留著幾點星光，慢慢吸氣，慢慢吐氣。", "沉到比雲更低的地方，這裡沒有任何通知。", "最後一盞漁火熄了，晚安。"];
+const THL={'放鬆':'Relax','專注':'Focus','活力':'Energy','助眠':'Sleep'};
+if(EN){const N_=["Little Fish Awakens", "Moonlight Jellyfish", "Coral Afternoon", "Letter on the Waves", "Deep Sea Radio", "Whale Fall", "Neon Shoal", "Stardust Shore", "Rain on the Tidal Flats", "Aurora Route", "Dragon Palace Banquet", "Homeward Harbor", "Palm Shadow Cradle", "Seashell Wind Chime", "Sea Turtle Stroll", "Mint Sea Breeze", "Sunset Pier", "Bubble Holiday", "Octopus Study", "Inky Current", "Lighthouse Notes", "Undersea Library", "Coffee Tide", "Compass Thoughts", "Glass Fishbowl", "Midnight Sea Chart", "Flying Fish Sprint", "Dolphin Party", "Lightning Sailfish", "Crab Arcade", "Wave-Crest Skate", "Fireworks Harbor", "Seahorse Lullaby", "Deep Blue Blanket", "Galaxy Tide", "Pearl's Dream", "Island in the Mist", "Shipwreck Starlight", "Trench Beneath the Clouds", "The Last Fishing Light"],M_=["Dawn・Gentle", "Sleep・Ambient", "Lo-fi・Study", "Warm・Stroll", "Synthwave", "Epic・Calm", "Electronic・Groovy", "Dreamy・Relaxing", "Lo-fi・Rainy Day", "Travel・Expansive", "Chinese Style・Pentatonic", "Healing・Closing", "Island・Lazy", "Fresh・Afternoon Tea", "Laid-back・Stroll", "Cool・Daydream", "Dusk・Warm", "Upbeat・Weekend", "Lo-fi・Study", "Lo-fi・Writing", "Steady・Work", "Immersive・Reading", "Lo-fi・Café", "Steady・Problem-solving", "Minimal・Focus", "Lo-fi・Late Night", "Electronic・Workout", "Dance・Happy", "Electronic・High Energy", "8-bit・Gaming", "Groove・Street", "Synthwave・Night Ride", "Sleep・Gentle", "Sleep・Restful", "Ambient・Starry Sky", "Dreamy・Soft", "Ambient・Serene", "Meditation・Slow", "Meditation・Deep Sleep", "Goodnight・Winding Down"],E_=["The first sunbeam crosses the water, and a little green fish slowly opens its eyes.", "A jellyfish drifts through the dark carrying moonlight — made for nights when you want to think about nothing.", "An afternoon in the coral thicket, just right with a good book.", "Write down what you want to say and let the next wave carry it away.", "A radio station a thousand meters under the sea, on the air again tonight right on time.", "The great whale sinks slowly to the seabed, giving a lifetime back to the ocean.", "Thousands of fish light up in neon, turning together with the beat.", "Stars hide in the sand beneath your feet, glowing with every step.", "Raindrops tap the rocks left by the ebbing tide while a little crab hides away to listen.", "The bow points at the aurora — it does not matter that there is no destination.", "The Dragon Palace is hung with red lanterns, and a pentatonic scale keeps you company at the feast.", "After a long way round, you finally see the light of home.", "The shadows of the palm trees sway as if someone were gently rocking a cradle.", "Wind passes the shells by the window and sets a little music to afternoon tea.", "Sea turtles are never in a hurry — and today, neither do you have to be.", "A breeze with a hint of mint blows the noise out of your head.", "The pier is dyed orange by the sunset — a good place to sit and swing your feet.", "A string of bubbles pops up on the weekend, and every one of them is a good mood.", "An octopus flips through eight books with eight arms; you only need to read one.", "Thoughts spread like ink in water and slowly become sentences.", "The lighthouse turns round and round, helping you cross off your to-dos one by one.", "The quietest library in the world, where you can only hear the water flowing.", "The smell of coffee drifts in with the rising tide, and refills are free.", "When you are stuck, look at the compass — the answer is usually in the next direction.", "Simple, clear and just right, like a clean fishbowl.", "Spread out the chart and stay up late, drawing the route together with you.", "Those three seconds when a flying fish leaps out of the water — all-out sprint.", "Dolphins have booked the whole bay for a party, and you are on the list.", "The sailfish streaks past leaving only a flash of lightning — mind the speed limit when you run.", "The crab drops in the last coin — you have to clear this level.", "Drop in on a skateboard from the crest of a wave, and the wind will shout for you.", "Fireworks burst across the whole harbor — turn it up loud on a night ride.", "The little seahorse fell asleep curled around the seaweed. Please step softly.", "Deep blue pulled up to your chin — that is all for today.", "The Milky Way pours into the sea, and every swell of the tide is starlight.", "In its shell, a pearl is having a very long, very round dream.", "The fog hides the little island, and your worries along with it.", "A few points of starlight remain in the shipwreck. Breathe in slowly, breathe out slowly.", "Sink lower than the clouds — down here there are no notifications at all.", "The last fishing light goes out. Good night."];T.forEach(t=>{t.name=N_[t.id];t.mood=M_[t.id]});DESC.splice(0,DESC.length,...E_)}
+T.forEach(t=>t.themeL=EN?THL[t.theme]:t.theme);
 let theme='';
 let query='';
-const match=t=>(!theme||t.theme===theme)&&(!query||(t.name+t.mood+t.theme).toLowerCase().includes(query))&&(filter==='fav'?favs.includes(t.id):filter!=='recent'||recent.includes(t.id));
+const match=t=>(!theme||t.theme===theme)&&(!query||(t.name+t.mood+t.theme+t.themeL).toLowerCase().includes(query))&&(filter==='fav'?favs.includes(t.id):filter!=='recent'||recent.includes(t.id));
 const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -503,12 +522,13 @@ let compact=load('qy-compact',false)===true,calm=load('qy-calm',false)===true,no
 let infoFirst=load('qy-info',false)===true;
 let autoNext=load('qy-auto',true)!==false;
 
-let cur=-1,filter='all',shuffle=false,token=0,busy=false,url=null,peaks=null,loadedFull=false;
+let cur=-1,filter='all',shuffle=false,token=0,busy=false,url=null,peaks=null,loadedFull=false,prog=0,dprog=0;
 const au=new Audio();
 
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-async function render(t,full){
-  await new Promise(r=>setTimeout(r,30));
+async function render(t,full,onp){
+  const P=x=>{if(onp)onp(Math.min(1,x))},Y=()=>new Promise(r=>setTimeout(r,0));
+  P(0);await new Promise(r=>setTimeout(r,30));
   const sr=32000,beat=60/t.bpm,bar=beat*4;
   const bars=Math.ceil(96/bar/4)*4,dur=full?bars*bar+2.5:20,N=Math.ceil(dur*sr);
   const L=new Float32Array(N),Rt=new Float32Array(N),S=new Float32Array(N),R=rng(t.id*97+11);
@@ -545,6 +565,7 @@ async function render(t,full){
   const bright=t.wave==='square'||t.wave==='sawtooth';
   for(let b=0;b<bars;b++){
     const at=b*bar;if(at>=dur)break;
+    P(.6*b/bars);await Y();
     const d=t.prog[b%4],sec=b/bars;
     [0,2,4,6].forEach((k,j)=>note(deg(d+k),at,bar*1.15,'triangle',.055,.4,(j-1.5)*.3,1300));
     for(let k=0;k<(t.drums===2?4:2);k++){const Q=t.drums===2?beat:beat*2;note(deg(d)-24,at+k*Q,Q*.9,'sine',.2,.02,0,500)}
@@ -566,13 +587,20 @@ async function render(t,full){
       if(t.drums===2||e%2)hit(x,'h',.05);
     }
   }
-  // reverb: damped feedback combs
+  // reverb: damped feedback combs（分段做，讓畫面能一直更新進度）
+  let ci=0;const CH=262144;
   for(const [out,ds] of [[L,[1117,1361,1613]],[Rt,[1187,1427,1693]]])for(const D of ds){
     const z=new Float32Array(D);let p=0,lp=0;
-    for(let i=0;i<N;i++){const o=z[p];lp+=.4*(o-lp);z[p]=S[i]+lp*.78;out[i]+=o*.07;if(++p===D)p=0}
+    for(let s0=0;s0<N;s0+=CH){
+      const e1=Math.min(N,s0+CH);
+      for(let i=s0;i<e1;i++){const o=z[p];lp+=.4*(o-lp);z[p]=S[i]+lp*.78;out[i]+=o*.07;if(++p===D)p=0}
+      P(.6+.38*(ci+e1/N)/6);await Y();
+    }
+    ci++;
   }
   const fade=2.5*sr;
   for(let i=0;i<N;i++){const g=.55*Math.min(1,(N-i)/fade);L[i]*=g;Rt[i]*=g}
+  P(1);
   return{length:N,sampleRate:sr,duration:N/sr,getChannelData:c=>c?Rt:L};
 }
 function wav(buf){
@@ -606,8 +634,8 @@ async function prefetch(){
 }
 function media(){
   if(!('mediaSession' in navigator))return;
-  const title=cur>=0?T[cur].name:cur===-2?customName:'青魚音樂';
-  try{if(navigator.mediaSession.metadata?.title!==title)navigator.mediaSession.metadata=new MediaMetadata({title,artist:'青魚音樂',album:cur>=0?T[cur].theme:'',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  const title=cur>=0?T[cur].name:cur===-2?customName:tr('青魚音樂');
+  try{if(navigator.mediaSession.metadata?.title!==title)navigator.mediaSession.metadata=new MediaMetadata({title,artist:tr('青魚音樂'),album:cur>=0?T[cur].themeL:'',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
     navigator.mediaSession.playbackState=au.paused?'paused':'playing'}catch{}
 }
 if('mediaSession' in navigator)for(const [a,f] of Object.entries({play:()=>toggle(),pause:()=>au.pause(),previoustrack:()=>go(-1),nexttrack:()=>go(1),seekto:e=>{if(isFinite(e.seekTime))au.currentTime=e.seekTime}}))
@@ -615,10 +643,10 @@ if('mediaSession' in navigator)for(const [a,f] of Object.entries({play:()=>toggl
 async function playTrack(i){
   unlock();
   const my=++token,t=T[i];
-  cur=i;busy=true;recent=[i,...recent.filter(x=>x!==i)].slice(0,12);save('qy-recent',recent);au.pause();peaks=null;list();ui();
+  cur=i;busy=true;prog=0;dprog=0;recent=[i,...recent.filter(x=>x!==i)].slice(0,12);save('qy-recent',recent);au.pause();peaks=null;list();ui();
   try{
     const hit=pre&&pre.id===i?pre:null;
-    const buf=hit?null:await render(t,true);
+    const buf=hit?null:await render(t,true,x=>{if(my===token)prog=x});
     if(my!==token)return;
     peaks=hit?hit.peaks:songPeaks(buf);
     if(url)URL.revokeObjectURL(url);
@@ -626,7 +654,7 @@ async function playTrack(i){
     setTimeout(prefetch,1500);
     au.src=url;loadedFull=true;au.volume=+$('vol').value;busy=false;ui();
     await au.play().catch(()=>{});
-  }catch(e){if(my===token){busy=false;cur=-1;list();$('name').textContent='播放失敗，請再點一次';console.error(e)}}
+  }catch(e){if(my===token){busy=false;cur=-1;list();$('name').textContent=tr('播放失敗，請再點一次');console.error(e)}}
   if(my===token)ui();
 }
 function pool(){const p=T.filter(match);if(filter==='recent')p.sort((a,b)=>a.id-b.id);return p.length?p:T}
@@ -642,19 +670,19 @@ const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(
 function ui(){
   $('play').textContent=busy?'…':(!au.paused&&peaks?'❚❚':'▶︎');
   if(cur===-2)$('name').textContent=customName;
-  if(cur>=0)$('name').textContent=T[cur].icon+' '+T[cur].name+(busy?'　合成中…':peaks&&!loadedFull?'　（試聽 20 秒）':'');
+  if(cur>=0)$('name').textContent=T[cur].icon+' '+T[cur].name+(busy?tr('　合成中…'):peaks&&!loadedFull?tr('　（試聽 20 秒）'):'');
   media();
   if(window.npUI)npUI();
 }
 function list(){
   const L=$('list');L.textContent='';
   const show=T.filter(match);
-  $('empty').textContent=query?'找不到符合的歌，換個關鍵字試試。':filter==='fav'?'這裡還沒有收藏的歌，點歌曲旁邊的 ♡ 就能收藏。':filter==='recent'?'還沒有播放紀錄。':'這個組合沒有歌，換個主題或分類看看。';
+  $('empty').textContent=query?tr('找不到符合的歌，換個關鍵字試試。'):filter==='fav'?tr('這裡還沒有收藏的歌，點歌曲旁邊的 ♡ 就能收藏。'):filter==='recent'?tr('還沒有播放紀錄。'):tr('這個組合沒有歌，換個主題或分類看看。');
   $('empty').hidden=show.length>0;
   if(filter==='recent')show.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   for(const t of show){
     const e=document.createElement('div');e.className='t'+(t.id===cur?' cur':'');
-    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small></span></button><button class="inf" aria-label="歌曲資訊"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="收藏">${favs.includes(t.id)?'♥':'♡'}</button>`;
+    e.innerHTML=`<button class="open"><span class="art" style="background:linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))">${t.icon}</span><span><b>${t.name}</b><small>${t.mood}</small></span></button><button class="inf" aria-label="${tr('歌曲資訊')}"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button><button class="fav${favs.includes(t.id)?' on':''}" aria-label="${tr('收藏')}">${favs.includes(t.id)?'♥':'♡'}</button>`;
     e.children[0].onclick=()=>{if(infoFirst)info(t);else playTrack(t.id)};
     e.children[1].onclick=()=>info(t);
     e.children[2].onclick=()=>{favs=favs.includes(t.id)?favs.filter(x=>x!==t.id):[...favs,t.id];save('qy-fav',favs);list()};
@@ -669,10 +697,10 @@ function info(t){
   infoId=t.id;
   $('iart').textContent=t.icon;$('iart').style.background=`linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))`;
   $('iname').textContent=t.name;$('ides').textContent=DESC[t.id];
-  const rows=[['片長',len(t)],['專輯','青魚海域 Vol.'+(Math.floor(t.id/10)+1)],['編號','QY-'+String(t.id+1).padStart(3,'0')],['主題',t.theme],['曲風',t.mood],['速度',t.bpm+' BPM'],['調性',KEYS[t.root%12]+(t.minor?' 小調':' 大調')],['發行','2026 年 12 月']];
+  const rows=[[tr('片長'),len(t)],[tr('專輯'),tr('青魚海域')+' Vol.'+(Math.floor(t.id/10)+1)],[tr('編號'),'QY-'+String(t.id+1).padStart(3,'0')],[tr('主題'),t.themeL],[tr('曲風'),t.mood],[tr('速度'),t.bpm+' BPM'],[tr('調性'),KEYS[t.root%12]+(t.minor?tr(' 小調'):tr(' 大調'))],[tr('發行'),tr('2026 年 12 月')]];
   const R=$('irows');R.textContent='';
   for(const [a,b] of rows){const d=document.createElement('div');d.className='row';for(const x of[a,b]){const s=document.createElement('span');s.textContent=x;d.appendChild(s)}R.appendChild(d)}
-  $('iplay').textContent='▶︎ 播放';
+  $('iplay').textContent=tr('▶︎ 播放');
   $('info2').hidden=false;
 }
 $('iplay').onclick=()=>{$('info2').hidden=true;playTrack(infoId)};
@@ -688,43 +716,48 @@ let cut=false;
 async function interrupted(){
   cut=true;
   if(!notifyOn||!canNotify()||Notification.permission!=='granted')return;
-  try{const r=await navigator.serviceWorker.ready;await r.showNotification('青魚音樂',{body:'背景播放中斷了，點一下回來繼續聽',icon:'icon-192.png',tag:'qy-cut'})}catch(e){console.error(e)}
+  try{const r=await navigator.serviceWorker.ready;await r.showNotification(tr('青魚音樂'),{body:tr('背景播放中斷了，點一下回來繼續聽'),icon:'icon-192.png',tag:'qy-cut'})}catch(e){console.error(e)}
 }
 let mine=false;
 {const p=au.pause.bind(au);au.pause=()=>{if(!au.paused)mine=true;p()}}
 au.addEventListener('pause',()=>{const m=mine;mine=false;if(!m&&!au.ended&&!busy&&peaks&&document.hidden)interrupted()});
 au.addEventListener('play',()=>{cut=false});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cut){cut=false;if(au.paused)toast('剛剛背景播放中斷了，按 ▶︎ 繼續聽')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cut){cut=false;if(au.paused)toast(tr('剛剛背景播放中斷了，按 ▶︎ 繼續聽'))}});
 function setUI(){
   $('swait').value=miniWait;$('sfont').value=fontZ;
-  $('scompact').textContent=compact?'開':'關';$('scalm').textContent=calm?'開':'關';
+  $('scompact').textContent=compact?tr('開'):tr('關');$('scalm').textContent=calm?tr('開'):tr('關');
   $('snotify').disabled=!canNotify();
-  $('snotify').textContent=canNotify()&&notifyOn&&Notification.permission!=='denied'?'開':'關';
-  $('snote').textContent=!canNotify()?'要安裝成網頁 App 才能開':Notification.permission==='denied'?'通知被擋住了，請到系統設定允許':notifyOn&&Notification.permission==='default'?'第一次播放時請按「允許」':'';
-  $('sreset').textContent=resetArm?'再按一次確定':'還原預設';
+  $('snotify').textContent=canNotify()&&notifyOn&&Notification.permission!=='denied'?tr('開'):tr('關');
+  $('snote').textContent=!canNotify()?tr('要安裝成網頁 App 才能開'):Notification.permission==='denied'?tr('通知被擋住了，請到系統設定允許'):notifyOn&&Notification.permission==='default'?tr('第一次播放時請按「允許」'):'';
+  $('sreset').textContent=resetArm?tr('再按一次確定'):tr('還原預設');
   $('svol').value=$('vol').value;
-  $('sinfo').textContent=infoFirst?'開':'關';
-  $('smini').textContent=miniOn?'開':'關';
-  $('sauto').textContent=autoNext?'開':'關';$('sshuf').textContent=shuffle?'開':'關';$('srep').textContent=repeat?'開':'關';
-  $('sclear').textContent=clearArm?'再按一次確定清除':'清除（'+favs.length+' 首）';
+  $('sinfo').textContent=infoFirst?tr('開'):tr('關');
+  $('smini').textContent=miniOn?tr('開'):tr('關');
+  $('sauto').textContent=autoNext?tr('開'):tr('關');$('sshuf').textContent=shuffle?tr('開'):tr('關');$('srep').textContent=repeat?tr('開'):tr('關');
+  $('sclear').textContent=clearArm?tr('再按一次確定清除'):tr('清除（')+favs.length+tr(' 首）');
 }
 /* 說明頁 */
 const HELP={"faq": ["❓ 常見問題", "<details><summary>這個 App 要付費嗎？</summary><p>目前所有功能都免費開放，包含音樂編輯。</p></details><details><summary>曲庫有哪些歌？</summary><p>內建 40 首原創純音樂，有睡眠、放鬆、專注等氛圍。歌曲沒有人聲，適合當背景音樂。</p></details><details><summary>需要網路嗎？</summary><p>安裝到手機主畫面後，大多數功能可以離線使用。第一次開啟、更新版本，以及「前往網站」需要網路。</p></details><details><summary>怎麼安裝到主畫面？</summary><p>iPhone：用 Safari 開啟，點下方「分享」，選「加入主畫面」。Android：用 Chrome 開啟，點右上角選單，選「安裝應用程式」或「加到主畫面」。</p></details><details><summary>鎖屏或切到別的 App 後，音樂會停嗎？</summary><p>不同手機與瀏覽器對背景播放的限制不一樣，可能會被系統暫停。可以到設定打開「背景播放中斷時通知我」。如果常被中斷，建議安裝到主畫面再使用。</p></details><details><summary>匯入的音樂可以自己排全螢幕畫面嗎？</summary><p>可以。到「我的音訊」按歌名旁的「排版」，能改標題、簡介、封面圖片、顏色、版型和背景，上方即時預覽，按「完成」儲存。</p></details><details><summary>怎麼匯入自己的音樂？</summary><p>到「更多功能」的「我的音訊」，點「選擇音訊檔」，支援 MP3、WAV 等常見格式。匯入的檔案只存在這台裝置的瀏覽器裡，不會上傳。</p></details><details><summary>睡眠定時怎麼用？</summary><p>到「更多功能」選擇 15 分鐘等時間，時間一到就會自動暫停。</p></details><details><summary>音樂編輯可以做什麼？</summary><p>可以剪輯、淡入淡出、調音量、等化器、壓縮、濾波、回音、混響、降噪、變速不變調、變調不變速、聲道處理、消除人聲、音量分析，最後匯出成 WAV。有參數的效果可以先試聽再套用，也能隨時復原。單首最長 10 分鐘，編輯後會另存成新檔案，原檔不會被改動。</p></details><details><summary>消除人聲的效果好嗎？</summary><p>它是把左右聲道相減，只對人聲放在正中間的立體聲歌曲比較有效，樂器放中間的部分也會一起變小，不可能完全乾淨，請當作簡易功能。</p></details><details><summary>變速之後音高為什麼也變了？</summary><p>編輯器的變速是直接拉長或壓縮聲音，所以放慢會變低沉，加快會變高。播放速度（更多功能裡的 0.75x、1.25x 等）也是同樣的原理。</p></details><details><summary>備份檔裡有什麼？</summary><p>收藏、最近播放、顏色和所有設定。匯入的音訊檔不在備份裡，需要自己另外保存。匯入備份會覆蓋這台裝置上的這些資料。</p></details><details><summary>忘記備份密碼怎麼辦？</summary><p>沒有辦法找回。備份檔是用你設定的密碼保護的，忘記就打不開，建議把密碼記在安全的地方。</p></details><details><summary>收藏或匯入的音訊不見了？</summary><p>資料存在瀏覽器裡。清除瀏覽器資料、刪除主畫面 App 再重裝、或系統在空間不足時清理，都可能讓資料消失。重要的資料請定期備份。</p></details><details><summary>畫面或按鈕不正常怎麼辦？</summary><p>先把 App 完全關掉再重開，更新版本需要重開一兩次。還是不行，可以刪掉主畫面 App 重新加入。刪除前請先備份。</p></details><details><summary>CD 模式怎麼用？</summary><p>在全螢幕播放頁按封面右下角的光碟按鈕，封面會變成光碟。用手指在光碟上順時針畫圈是快轉，逆時針是倒轉。</p></details><details><summary>倒轉的時候為什麼聽不到倒著放的聲音？</summary><p>光碟倒轉只是把播放位置往回調，網頁播放器沒辦法真的倒著播。想要倒過來的聲音，可以到「音樂編輯」選取一段，按「倒轉」再儲存。</p></details><details><summary>轉光碟的時候整個頁面被收起來了？</summary><p>到「⚙︎ 設定」把「下滑收起播放頁」設成「轉 CD 時關閉」或「一律關閉」。預設是轉 CD 時關閉。</p></details><details><summary>怎麼把 App 恢復成剛安裝的樣子？</summary><p>到「⚙︎ 設定」按「全部重置」，連按兩次確認。收藏、設定和匯入的音訊都會清除，無法復原，建議先備份。</p></details><details><summary>內建音樂可以商用嗎？</summary><p>不可以。非商業用途都可以，包含免費聆聽、分享、剪輯、改編。販售、收費或營利用途請不要使用。</p></details><details><summary>怎麼聯絡或回報問題？</summary><p>可以到設定最下方的「前往網站」。</p></details>"], "guide": ["📖 使用說明", "<div class=\"sec\"><h4>開始聽歌</h4><ul><li>在首頁點歌曲就能播放，點歌曲旁的 ⓘ 可以看簡介。</li><li>底部播放器可以切歌、隨機、循環。點右側的展開按鈕會進入全螢幕播放頁，往下滑或按向下箭頭收起來。</li><li>在設定可以關掉「點歌曲時先顯示簡介」，之後點了就直接播放。</li><li>全螢幕播放頁右下角的光碟按鈕可以切換 CD 模式：封面會變成旋轉的光碟，播放時轉、暫停就停。開啟「減少動畫」時光碟不會旋轉。</li></ul></div><div class=\"sec\"><h4>CD 模式（全螢幕播放頁）</h4><ul><li>在全螢幕播放頁，按封面右下角的光碟按鈕，封面會變成旋轉的光碟，再按一次就換回來。</li><li>播放時光碟會轉，暫停就停。</li><li>用手指在光碟上畫圈：順時針是快轉，逆時針是倒轉，轉一圈約 20 秒。轉的時候會顯示目前的時間，放開手就從那裡繼續播。</li><li>倒轉是把播放位置往回調，聽到的聲音不會是倒著放的。想要真正倒過來的聲音，請用「音樂編輯」的「倒轉」。</li><li>轉光碟時，預設不會觸發「下滑收起播放頁」，可以到設定的「下滑收起播放頁」改成一律開啟或一律關閉。</li><li>開啟「減少動畫」時，光碟不會自己轉，但還是可以用手指轉。</li></ul></div><div class=\"sec\"><h4>更多功能</h4><ul><li>睡眠定時：到時間自動暫停。</li><li>播放速度：0.75x 到更快的速度。</li><li>黑金主題與自訂顏色：波形、播放鍵、按鈕會一起換色。</li><li>音效庫：另外收錄的音效，可以直接播放。</li></ul></div><div class=\"sec\"><h4>匯入與管理自己的音訊</h4><ul><li>「更多功能」→「我的音訊」→「選擇音訊檔」。</li><li>匯入後會自動分析波形，之後就像一般歌曲一樣播放。</li><li>音訊只存在這台裝置，換手機不會跟著走。</li></ul></div><div class=\"sec\"><h4>替匯入的音訊設計全螢幕畫面</h4><ul><li>播放匯入的音訊後，按底部的展開按鈕就能開全螢幕播放頁。</li><li>在「我的音訊」按歌名旁的「排版」，或在全螢幕頁按右上角的 ⓘ，就會打開設計面板，上方是即時預覽。</li><li>可以改標題、副標題、簡介、標籤，換封面（表情符號或自己的圖片），調顏色。</li><li>版型可選置中或靠左；封面可選形狀和大小；背景可選漸層、封面模糊、封面滿版或純色；簡介、標籤、泡泡、波形都能各自開關。</li><li>按「完成」才會儲存，按 Esc 或收起播放頁則放棄這次修改。「恢復預設」可以回到最初的樣子。</li><li>設計只存在這台裝置，跟音訊檔一樣不在備份裡。</li></ul></div><div class=\"sec\"><h4>音樂編輯</h4><ul><li>「更多功能」→「音樂編輯」，從「我的音訊」選一首，或按「開啟檔案」。</li><li>波形上方有時間尺，拖曳選取範圍，點一下是放游標。起點和終點也可以直接輸入時間，打開「對齊零交越點」切口比較不會有爆音。</li><li>最上方是播放控制：播放／暫停、停止、循環，旁邊有即時的頻譜和左右聲道音量表。可以放大、縮小、放大到選取範圍。</li><li>「剪輯」：復原重做、裁剪、刪除、複製剪下貼上、疊音混合、在游標處分成兩首、插入空白、重複、接上另一首。</li><li>「音量」：增益、淡入淡出（可選曲線）、正規化、壓縮器、靜音。</li><li>「音色」：5 段等化器、濾波器、回音、混響、降噪（噪音閘）。</li><li>「時間音高」：變速不變調、變調不變速、變速連音高一起變、倒轉。</li><li>「聲道」：轉單聲道、左右互換、左右平衡、立體寬度、只留單邊、消除人聲（近似）、反相。</li><li>「工具」：移除直流偏移、修剪頭尾靜音、刪除靜音段、音量分析（峰值、平均音量、爆音）。</li><li>有參數的效果可以按「試聽」先聽一段（最多 15 秒），滿意再按「套用」，不滿意就「取消」。</li><li>「匯出」：下載 WAV（16 或 24 位元、立體聲或單聲道、可選取樣率、可只匯出選取段），或存到「我的音訊」。離開前請先儲存。</li><li>電腦鍵盤：空白鍵播放暫停、Ctrl/⌘ + Z 復原、Ctrl/⌘ + C、X、V、Delete 刪除選取。</li></ul></div><div class=\"sec\"><h4>設定</h4><ul><li>下滑收起播放頁：一律開啟、轉 CD 時關閉（預設）、一律關閉。</li><li>音量、播放器自動縮小、自動播放下一首、隨機、單曲循環。</li><li>歌單字體大小、精簡歌單、減少動畫。</li><li>「收藏的歌」和「所有設定」可以清除。清除設定不會動到收藏和最近播放。「全部重置」會清除收藏、最近播放、設定、顏色和匯入的音訊，並且會再顯示一次使用條款與歡迎頁，無法復原，建議先做資料備份。</li></ul></div><div class=\"sec\"><h4>資料備份</h4><ul><li>設定 → 資料備份 → 「下載備份檔」，可以選擇用密碼保護。</li><li>換手機或重裝後，用「選擇備份檔」匯入。</li><li>匯入音訊不在備份裡，請另外保存原檔。</li></ul></div><div class=\"sec\"><h4>第一次使用與說明</h4><ul><li>第一次開啟會先看到使用條款，勾選「我已經閱讀完畢」後按「繼續」，才會進入歡迎頁。</li><li>想再看條款或說明，到「⚙︎ 設定」最下面的「說明與條款」，有常見問題、使用說明和免責聲明。</li></ul></div>"], "legal": ["⚠️ 免責聲明", "<div class=\"sec\"><h4>1. 一般說明</h4><p>青魚音樂（以下稱「本 App」）以現況提供給大家使用，不保證不中斷、沒有錯誤，也不保證在所有裝置與瀏覽器上都能一樣正常運作。功能與內容可能隨時調整、更新或停止提供，恕不另行通知。</p></div><div class=\"sec\"><h4>2. 非醫療用途</h4><p>本 App 的睡眠、放鬆、專注等音樂只是一般的聆聽用途，不是醫療器材，也不能用來診斷、治療或預防任何疾病或睡眠障礙。如果你有失眠、焦慮或其他健康上的困擾，請諮詢醫師或專業人員。</p></div><div class=\"sec\"><h4>3. 聽力與音量</h4><p>長時間用過大的音量聆聽，可能損傷聽力。請把音量調到舒適的程度，戴耳機時尤其要注意。開車、騎車、過馬路等需要聽周遭聲音的時候，請不要使用耳機聆聽。睡眠定時只是輔助功能，不保證一定準時停止。</p></div><div class=\"sec\"><h4>4. 使用者匯入的內容與著作權</h4><p>你匯入、編輯、轉存的音訊檔，其著作權與合法使用的責任由你自己承擔。請只處理你擁有權利或已經取得授權的內容。本 App 不會檢查檔案內容，也不對使用者匯入、編輯或散布的內容負責。音訊只在你的裝置上處理，不會上傳到本 App。</p></div><div class=\"sec\"><h4>5. 內建音樂的使用範圍</h4><p>本 App 內建的原創音樂可以免費聆聽，也可以自由分享、剪輯、改編，只有一個限制：<b>不可以商業使用</b>。商業使用包括販售、收費、放進付費或廣告營利的內容與產品、商業專案配樂等。著作權仍屬於創作者。</p></div><div class=\"sec\"><h4>6. 資料保存與備份</h4><p>收藏、設定和匯入的音訊都存在你的瀏覽器裡。清除瀏覽器資料、解除安裝、系統清理空間或裝置損壞，都可能造成資料遺失。請自行定期備份。備份密碼忘記就無法找回，因資料遺失、損壞或無法還原所造成的損失，本 App 不負責。</p></div><div class=\"sec\"><h4>7. 音樂編輯</h4><p>編輯功能會產生新的檔案，但在極端情況（例如檔案太大、瀏覽器記憶體不足、中途關閉）下，可能失敗或結果不如預期。重要的檔案請先保留原檔再編輯。</p></div><div class=\"sec\"><h4>8. 責任限制</h4><p>在法律允許的範圍內，因使用或無法使用本 App 所造成的任何直接或間接損失，本 App 的提供者不負賠償責任。</p></div><div class=\"sec\"><h4>9. 外部連結</h4><p>「前往網站」等外部連結會前往第三方或其他網站，那些網站的內容與隱私做法不在本 App 的控制範圍內。</p></div><div class=\"sec\"><h4>10. 條款變更</h4><p>本說明可能不定期修改，修改後繼續使用，視為你接受更新後的內容。</p></div><p class=\"upd\">最後更新：2026 年 12 月</p>"]};
+const HELP_EN={
+faq:["❓ FAQ",`<details><summary>Why are some parts still in Chinese?</summary><p>The English version is still in testing. The "更多功能" (More Features) section — sleep timer, playback speed, themes, My Audio (我的音訊), sound effects and the music editor (音樂編輯) — is Chinese only for now. If you find mistakes in the English, please just ignore them.</p></details><details><summary>Is this app paid?</summary><p>All features are free right now, including the music editor.</p></details><details><summary>What songs are in the library?</summary><p>There are 40 built-in original instrumentals with sleep, relax and focus moods. They have no vocals, so they work well as background music.</p></details><details><summary>Do I need an internet connection?</summary><p>Once the app is installed on your home screen, most features work offline. You need a connection the first time you open it, when updating, and for "Visit website".</p></details><details><summary>How do I install it on my home screen?</summary><p>iPhone: open it in Safari, tap Share, then "Add to Home Screen". Android: open it in Chrome, tap the menu at the top right, then "Install app" or "Add to Home screen".</p></details><details><summary>Will the music stop when I lock the screen or switch apps?</summary><p>Phones and browsers limit background playback in different ways, so the system may pause the music. You can turn on "Notify me when background playback is interrupted" in Settings. If it is interrupted often, install the app on your home screen first.</p></details><details><summary>Can I design the full-screen page for music I imported?</summary><p>Yes. In My Audio (我的音訊), tap the "排版" (Layout) button next to a track's name. You can change the title, description, cover image, color, layout and background, with a live preview at the top. Tap "完成" (Done) to save.</p></details><details><summary>How do I import my own music?</summary><p>Go to More Features (更多功能) → My Audio (我的音訊) and tap "選擇音訊檔" (Choose audio file). Common formats such as MP3 and WAV are supported. Imported files stay only in this device's browser and are never uploaded.</p></details><details><summary>How does the sleep timer work?</summary><p>In More Features (更多功能), choose a time such as 15 minutes. When the time is up, playback pauses automatically.</p></details><details><summary>What can the music editor do?</summary><p>It can trim and arrange clips, fade in and out, change volume, EQ, compress, filter, add echo and reverb, reduce noise, change speed without changing pitch (or pitch without changing speed), process channels, remove vocals, and analyze loudness, then export as WAV. Effects with parameters can be previewed before you apply them, and you can undo at any time. A track can be up to 10 minutes long. Edits are saved as a new file and the original is never changed.</p></details><details><summary>How well does vocal removal work?</summary><p>It subtracts the left and right channels, so it only works well on stereo songs with the vocals panned to the center. Instruments in the center get quieter too, so it can never be fully clean. Treat it as a simple tool.</p></details><details><summary>Why does the pitch change when I change the speed?</summary><p>The editor's speed change simply stretches or compresses the sound, so slowing down makes it lower and speeding up makes it higher. Playback speed in More Features (0.75x, 1.25x and so on) works the same way.</p></details><details><summary>What is in a backup file?</summary><p>Favorites, recent plays, colors and all settings. Imported audio files are not included in the backup, so keep them somewhere else yourself. Importing a backup overwrites this data on this device.</p></details><details><summary>What if I forget the backup password?</summary><p>It cannot be recovered. The backup is protected by the password you set, so if you forget it the file cannot be opened. Keep the password somewhere safe.</p></details><details><summary>My favorites or imported audio disappeared?</summary><p>The data is stored in your browser. Clearing browser data, deleting and reinstalling the home screen app, or the system cleaning up when storage runs low can all make it disappear. Please back up important data regularly.</p></details><details><summary>The screen or buttons are not working properly. What should I do?</summary><p>Close the app completely and reopen it. After an update you may need to reopen it once or twice. If that does not help, delete the home screen app and add it again. Please back up before deleting.</p></details><details><summary>How do I use CD mode?</summary><p>On the full-screen player, tap the disc button at the bottom right of the cover and the cover turns into a disc. Drawing a circle clockwise on the disc with your finger fast-forwards, and counter-clockwise rewinds.</p></details><details><summary>Why don't I hear reversed sound when I rewind?</summary><p>Rewinding the disc only moves the playback position back — a web player cannot truly play backward. For reversed audio, select a section in the music editor (音樂編輯), tap "倒轉" (Reverse) and save it.</p></details><details><summary>The whole page collapsed while I was spinning the disc?</summary><p>In "⚙︎ Settings", set "Swipe down to collapse player" to "Off while spinning CD" or "Always off". The default is "Off while spinning CD".</p></details><details><summary>How do I return the app to a fresh-install state?</summary><p>In "⚙︎ Settings", tap "Reset everything" and tap it again to confirm. Favorites, settings and imported audio are all cleared and this cannot be undone, so back up first.</p></details><details><summary>Can I use the built-in music commercially?</summary><p>No. Non-commercial use is fine, including listening, sharing, editing and adapting for free. Please do not use it for selling, charging money or any for-profit purpose.</p></details><details><summary>How do I contact you or report a problem?</summary><p>Use "Visit website" at the bottom of Settings.</p></details>`],
+guide:["📖 User guide",`<div class="sec"><h4>Listening to music</h4><ul><li>Tap a song on the home page to play it. Tap the ⓘ next to a song to see its info.</li><li>The player at the bottom lets you skip, shuffle and repeat. Tap the expand button on the right to open the full-screen player, and swipe down or tap the down arrow to collapse it.</li><li>In Settings you can turn off "Show song info before playing" so songs play as soon as you tap them.</li><li>The disc button at the bottom right of the full-screen player switches CD mode: the cover becomes a spinning disc that turns while playing and stops when paused. The disc does not spin when "Reduce motion" is on.</li></ul></div><div class="sec"><h4>CD mode (full-screen player)</h4><ul><li>On the full-screen player, tap the disc button at the bottom right of the cover. The cover becomes a spinning disc; tap again to switch back.</li><li>The disc spins while playing and stops when paused.</li><li>Draw circles on the disc with your finger: clockwise fast-forwards and counter-clockwise rewinds, about 20 seconds per full turn. The current time is shown while you spin, and playback continues from there when you let go.</li><li>Rewinding moves the playback position back; the sound you hear is not played in reverse. For truly reversed audio, use "倒轉" (Reverse) in the music editor (音樂編輯).</li><li>By default, spinning the disc does not trigger "Swipe down to collapse player". You can change this in Settings to always on or always off.</li><li>With "Reduce motion" on, the disc does not spin by itself, but you can still turn it with your finger.</li></ul></div><div class="sec"><h4>More Features (更多功能, Chinese only)</h4><ul><li>Sleep timer: pauses automatically when time is up.</li><li>Playback speed: from 0.75x up to faster speeds.</li><li>Black-gold theme and custom colors: the waveform, play button and buttons all change color together.</li><li>Sound effects: a separate collection of sounds you can play directly.</li></ul></div><div class="sec"><h4>Importing and managing your own audio</h4><ul><li>"更多功能" (More Features) → "我的音訊" (My Audio) → "選擇音訊檔" (Choose audio file).</li><li>After importing, the waveform is analyzed automatically and the audio plays like any other song.</li><li>Audio is stored only on this device and does not move to a new phone.</li></ul></div><div class="sec"><h4>Designing the full-screen page for imported audio</h4><ul><li>After playing imported audio, tap the expand button at the bottom to open the full-screen player.</li><li>In My Audio, tap "排版" (Layout) next to the track name, or tap the ⓘ at the top right of the full-screen page, to open the design panel with a live preview at the top.</li><li>You can change the title, subtitle, description and tags, change the cover (an emoji or your own image) and adjust the color.</li><li>Choose a centered or left-aligned layout; pick the cover shape and size; choose a gradient, blurred cover, full cover or plain color background; and switch the description, tags, bubbles and waveform on or off separately.</li><li>Changes are saved only when you tap "完成" (Done). Pressing Esc or collapsing the player discards them. "恢復預設" (Reset) returns to the original look.</li><li>Designs are stored only on this device and, like the audio files, are not included in backups.</li></ul></div><div class="sec"><h4>Music editor (音樂編輯, Chinese only)</h4><ul><li>"更多功能" → "音樂編輯": pick a track from My Audio, or tap "開啟檔案" (Open file).</li><li>There is a time ruler above the waveform. Drag to select a range, and tap once to place the cursor. You can also type the start and end times, and turning on zero-crossing snap helps avoid clicks at the cut.</li><li>The playback controls are at the top: play/pause, stop and loop, with a live spectrum and left/right level meters beside them. You can zoom in, zoom out and zoom to the selection.</li><li>Edit tab: undo/redo, crop, delete, copy/cut/paste, overlay mix, split into two tracks at the cursor, insert silence, repeat and append another track.</li><li>Volume tab: gain, fade in/out (with curve options), normalize, compressor and mute.</li><li>Tone tab: 5-band EQ, filter, echo, reverb and noise gate.</li><li>Time/Pitch tab: speed without pitch change, pitch without speed change, speed with pitch change, and reverse.</li><li>Channels tab: convert to mono, swap left and right, balance, stereo width, keep one side only, remove vocals (approximate) and invert phase.</li><li>Tools tab: remove DC offset, trim silence at the ends, delete silent sections and loudness analysis (peak, average level, clipping).</li><li>For effects with parameters, tap "試聽" (Preview) to hear a short clip (up to 15 seconds), then "套用" (Apply) if you like it or "取消" (Cancel) if not.</li><li>Export: download a WAV (16 or 24-bit, stereo or mono, choice of sample rate, optionally only the selection) or save it to My Audio. Save before you leave.</li><li>Computer keyboard: Space to play/pause, Ctrl/⌘ + Z to undo, Ctrl/⌘ + C, X, V, and Delete to remove the selection.</li></ul></div><div class="sec"><h4>Settings</h4><ul><li>Swipe down to collapse player: always on, off while spinning CD (default), or always off.</li><li>Volume, auto-shrink player, autoplay next song, shuffle and repeat one.</li><li>Song list text size, compact list and reduce motion.</li><li>"Favorite songs" and "All settings" can be cleared. Clearing settings does not touch favorites or recent plays. "Reset everything" clears favorites, recent plays, settings, colors and imported audio, and shows the terms of use and welcome page again. It cannot be undone, so please back up your data first.</li></ul></div><div class="sec"><h4>Data backup</h4><ul><li>Settings → Data backup → "Download backup file". You can protect it with a password.</li><li>After switching phones or reinstalling, import it with "Choose backup file".</li><li>Imported audio is not in the backup, so keep the original files separately.</li></ul></div><div class="sec"><h4>First use and help</h4><ul><li>The first time you open the app you will see the terms of use. Tick "I have read, understand and agree" and tap "Continue" to reach the welcome page.</li><li>To read the terms or help again, go to "Help &amp; terms" at the bottom of "⚙︎ Settings" for the FAQ, user guide and disclaimer.</li></ul></div>`],
+legal:["⚠️ Disclaimer",`<div class="sec"><h4>1. General</h4><p>Qene Fish Music (the "App") is provided as is. It is not guaranteed to be uninterrupted or error-free, nor to work identically on every device and browser. Features and content may be changed, updated or discontinued at any time without notice.</p></div><div class="sec"><h4>2. Not for medical use</h4><p>The sleep, relax and focus music in this App is for ordinary listening only. It is not a medical device and cannot be used to diagnose, treat or prevent any disease or sleep disorder. If you have insomnia, anxiety or other health concerns, please consult a doctor or a professional.</p></div><div class="sec"><h4>3. Hearing and volume</h4><p>Listening at high volume for a long time can damage your hearing. Keep the volume at a comfortable level, especially with headphones. Do not use headphones while driving, cycling, crossing the street or any other time you need to hear your surroundings. The sleep timer is only a convenience and is not guaranteed to stop on time.</p></div><div class="sec"><h4>4. User-imported content and copyright</h4><p>You are responsible for the copyright and lawful use of any audio files you import, edit or export. Please only handle content you own the rights to or have permission to use. The App does not inspect file contents and is not responsible for content that users import, edit or distribute. Audio is processed only on your device and is not uploaded to the App.</p></div><div class="sec"><h4>5. Scope of use for the built-in music</h4><p>The original music built into this App is free to listen to, and free to share, edit and adapt, with one restriction: <b>no commercial use</b>. Commercial use includes selling, charging money, putting it into paid or ad-supported content and products, and background music for commercial projects. Copyright remains with the creator.</p></div><div class="sec"><h4>6. Data storage and backup</h4><p>Favorites, settings and imported audio are stored in your browser. Clearing browser data, uninstalling, the system freeing up space or device damage can all cause data loss. Please back up regularly. A forgotten backup password cannot be recovered, and the App is not responsible for losses caused by lost, damaged or unrecoverable data.</p></div><div class="sec"><h4>7. Music editor</h4><p>Editing creates new files, but in extreme cases (for example very large files, insufficient browser memory or closing midway) it may fail or give unexpected results. Please keep the original of any important file before editing.</p></div><div class="sec"><h4>8. Limitation of liability</h4><p>To the extent permitted by law, the provider of this App is not liable for any direct or indirect loss resulting from the use of, or inability to use, the App.</p></div><div class="sec"><h4>9. External links</h4><p>External links such as "Visit website" take you to third-party or other sites. The content and privacy practices of those sites are outside the control of this App.</p></div><div class="sec"><h4>10. Changes to these terms</h4><p>This notice may be revised from time to time. Continuing to use the App after a revision means you accept the updated content.</p></div><p class="upd">Last updated: December 2026</p>`]};
+if(EN)Object.assign(HELP,HELP_EN);
 for(const b of document.querySelectorAll('[data-help]'))b.onclick=()=>{const h=HELP[b.dataset.help];$('hpt').textContent=h[0];$('hpb').innerHTML=h[1];$('hp').hidden=false;$('hp').querySelector('.pan').scrollTop=0};
 /* 首次使用 */
 {const K='qy-terms-v1',G=$('gate');let ok=false;try{ok=localStorage.getItem(K)==='1'}catch{}
 if(!ok){G.hidden=false;
- $('gbox').innerHTML='<div class="lic"><b>內建音樂授權：</b>可以免費聆聽、分享、剪輯、改編，<b>只要不是商業使用</b>就可以。</div>'+HELP.legal[1];
+ $('gbox').innerHTML=(EN?'<div class="lic"><b>Built-in music license:</b> You may listen to it, share it, edit it and adapt it for free, <b>as long as it is not for commercial use</b>.</div>':'<div class="lic"><b>內建音樂授權：</b>可以免費聆聽、分享、剪輯、改編，<b>只要不是商業使用</b>就可以。</div>')+HELP.legal[1];
  $('gchk').onchange=e=>$('gnext').disabled=!e.target.checked;
  $('gnext').onclick=()=>{try{localStorage.setItem(K,'1')}catch{}$('g1').hidden=true;$('g2').hidden=false};
  $('ghelp').onclick=()=>{$('hpt').textContent=HELP.guide[0];$('hpb').innerHTML=HELP.guide[1];$('hp').hidden=false;$('hp').querySelector('.pan').scrollTop=0};
  $('gstart').onclick=()=>{G.hidden=true}}}
 /* 全部重置 */
 {let arm=0,tm;const B=$('sall');
- const off=()=>{arm=0;clearTimeout(tm);B.textContent='全部重置';B.style.color='';B.style.borderColor=''};
+ const off=()=>{arm=0;clearTimeout(tm);B.textContent=tr('全部重置');B.style.color='';B.style.borderColor=''};
  B.onclick=async()=>{
-  if(!arm){arm=1;B.textContent='再按一次，全部清除';B.style.color='#ff7a7a';B.style.borderColor='#ff7a7a';tm=setTimeout(off,5000);return}
-  clearTimeout(tm);B.disabled=true;B.textContent='重置中…';
+  if(!arm){arm=1;B.textContent=tr('再按一次，全部清除');B.style.color='#ff7a7a';B.style.borderColor='#ff7a7a';tm=setTimeout(off,5000);return}
+  clearTimeout(tm);B.disabled=true;B.textContent=tr('重置中…');
   try{au.pause()}catch{}
   try{localStorage.clear();sessionStorage.clear()}catch{}
   try{await dbDo('readwrite',s=>s.clear())}catch{}
@@ -932,13 +965,13 @@ $('rep').onclick=e=>{repeat=!repeat;e.currentTarget.classList.toggle('on',repeat
 $('vol').value=load('qy-vol',.8);
 $('vol').oninput=e=>{au.volume=+e.target.value;save('qy-vol',+e.target.value)};
 au.onplay=au.onpause=ui;
-au.onended=()=>{if(!peaks||busy)return;if(cur===-2){if(repeat){au.currentTime=0;au.play().catch(()=>{})}else ui();return}if(!loadedFull){cur=-1;peaks=null;au.removeAttribute('src');au.load();list();ui();$('name').textContent='試聽結束';return}if(repeat){au.currentTime=0;au.play().catch(()=>{})}else if(autoNext)go(1);else ui()};
+au.onended=()=>{if(!peaks||busy)return;if(cur===-2){if(repeat){au.currentTime=0;au.play().catch(()=>{})}else ui();return}if(!loadedFull){cur=-1;peaks=null;au.removeAttribute('src');au.load();list();ui();$('name').textContent=tr('試聽結束');return}if(repeat){au.currentTime=0;au.play().catch(()=>{})}else if(autoNext)go(1);else ui()};
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){const o=document.querySelector('.sheet:not([hidden])');if(o){o.hidden=true;return}$('vp').hidden=true}
   if(e.code==='Space'&&!document.querySelector('.sheet:not([hidden])')&&!e.target.closest('button,input,select')){e.preventDefault();toggle()}
 });
 let lastTouch=Date.now();
-function setMini(m){const s=cur>=0?T[cur].name:cur===-2?customName.replace(/^\S+ /,''):'選歌開始聽';if($('orbt').textContent!==s)$('orbt').textContent=s;
+function setMini(m){const s=cur>=0?T[cur].name:cur===-2?customName.replace(/^\S+ /,''):tr('選歌開始聽');if($('orbt').textContent!==s)$('orbt').textContent=s;
   $('bar').classList.toggle('mini',m);$('orb').classList.toggle('show',m)}
 for(const ev of['pointerdown','pointermove','keydown','input','scroll'])addEventListener(ev,e=>{if((ev!=='pointermove'||e.buttons)&&e.target.closest&&e.target.closest('#bar'))lastTouch=Date.now()},true);
 $('orb').onclick=()=>{lastTouch=Date.now();setMini(false)};
@@ -955,14 +988,16 @@ cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId))seek(e)};
   const w=cv.clientWidth,h=cv.clientHeight,r=devicePixelRatio||1;
   if(cv.width!==Math.round(w*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
   g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  const ok=peaks&&!busy,p=ok&&au.duration?au.currentTime/au.duration:0,N=120,bw=w/N,now=performance.now()/400;
+  dprog+=(prog-dprog)*.12;const ok=peaks&&!busy,p=ok&&au.duration?au.currentTime/au.duration:(busy?dprog:0),N=120,bw=w/N,now=performance.now()/400;
   for(let k=0;k<N;k++){
-    let a=ok?peaks[k]:.1+.08*Math.sin(k*.3+now);
+    let a=ok?peaks[k]:busy&&k/N<p?.3:busy?.1:.1+.08*Math.sin(k*.3+now);
     if(ok&&!au.paused&&Math.abs(k/N-p)<.04)a*=1+.25*Math.sin(now*4+k);
     const y=Math.max(3,Math.min(h,a*h));
-    g.fillStyle=ok&&k/N<p?(color||(gold?'#ffcf70':'#35e0cf')):'#ffffff26';g.fillRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);
+    g.fillStyle=(ok||busy)&&k/N<p?(color||(gold?'#ffcf70':'#35e0cf')):'#ffffff26';g.fillRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);
   }
-  $('time').textContent=ok?fmt(au.currentTime)+' / '+fmt(au.duration):'0:00 / 0:00';
+  {const pc=Math.round(dprog*100);
+    $('time').textContent=ok?fmt(au.currentTime)+' / '+fmt(au.duration):busy?tr('載入中 ')+pc+'%':'0:00 / 0:00';
+    if(busy&&cur>=0){const nm=T[cur].icon+' '+T[cur].name+tr('　合成中 ')+pc+'%';if($('name').textContent!==nm)$('name').textContent=nm}}
   requestAnimationFrame(draw);
 })();
 // ===== 資料備份（全部在這個網頁裡完成，不用伺服器）=====
@@ -983,13 +1018,13 @@ async function unseal(key,r){return JSON.parse(dec.decode(await crypto.subtle.de
 function snap(){const o={};for(const k of AKEYS){const v=localStorage.getItem('qy-'+k);if(v!==null)o[k]=v}return o}
 function applyData(d){for(const k of AKEYS){localStorage.removeItem('qy-'+k);if(d&&typeof d[k]==='string')localStorage.setItem('qy-'+k,d[k])}}
 const BM=s=>{$('bmsg').textContent=s};
-const cryptoOK=()=>{if(window.crypto&&crypto.subtle)return true;BM('這個瀏覽器不能用加密功能（需要 https 網址）');return false};
-async function guard(btn,fn){if(btn.disabled)return;btn.disabled=true;try{await fn()}catch(e){console.error(e);BM('發生錯誤：'+(e&&e.message||e))}finally{btn.disabled=false}}
+const cryptoOK=()=>{if(window.crypto&&crypto.subtle)return true;BM(tr('這個瀏覽器不能用加密功能（需要 https 網址）'));return false};
+async function guard(btn,fn){if(btn.disabled)return;btn.disabled=true;try{await fn()}catch(e){console.error(e);BM(tr('發生錯誤：')+(e&&e.message||e))}finally{btn.disabled=false}}
 let pwOn=false,pend=null,armed=false;
-const goLbl=()=>{$('bgo').textContent=armed?'再按一次確定覆蓋目前資料':pend&&pend.enc?'解鎖並匯入':'匯入'};
+const goLbl=()=>{$('bgo').textContent=armed?tr('再按一次確定覆蓋目前資料'):pend&&pend.enc?tr('解鎖並匯入'):tr('匯入')};
 function resetImp(){pend=null;armed=false;$('bask').hidden=true;$('bip').value=''}
 $('bbtn').onclick=()=>{$('set').hidden=true;resetImp();$('bp1').value='';$('bp2').value='';BM('');$('bk').hidden=false};
-$('bpw').onclick=()=>{pwOn=!pwOn;$('bpw').textContent=pwOn?'開':'關';$('bpws').hidden=!pwOn;BM('')};
+$('bpw').onclick=()=>{pwOn=!pwOn;$('bpw').textContent=pwOn?tr('開'):tr('關');$('bpws').hidden=!pwOn;BM('')};
 // iPhone 的網頁 App 直接下載常常沒反應，所以那裡改用分享選單（選「儲存到檔案」）
 async function saveFile(name,text){
   const blob=new Blob([text],{type:'application/json'});
@@ -1008,44 +1043,44 @@ $('bex').onclick=e=>guard(e.currentTarget,async()=>{
   if(pwOn){
     if(!cryptoOK())return;
     const p1=$('bp1').value;
-    if(p1.length<6)return BM('密碼至少要 6 個字');
-    if(p1!==$('bp2').value)return BM('兩次輸入的密碼不一樣');
-    BM('加密中…');
+    if(p1.length<6)return BM(tr('密碼至少要 6 個字'));
+    if(p1!==$('bp2').value)return BM(tr('兩次輸入的密碼不一樣'));
+    BM(tr('加密中…'));
     const salt=crypto.getRandomValues(new Uint8Array(16)),key=await derive(p1,salt,ITER);
     out={app:'qingyu',v:1,enc:true,salt:b64(salt),iter:ITER,...await seal(key,snap())};
   }else out={app:'qingyu',v:1,enc:false,data:snap()};
   const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  const r=await saveFile('青魚備份-'+ymd+(pwOn?'-密碼':'')+'.json',JSON.stringify(out));
-  BM(r==='cancel'?'已取消':(r==='share'?'已匯出':'已下載')+(pwOn?'（有密碼保護）':'（沒有密碼保護，檔案任何人都能打開）'));
+  const r=await saveFile(tr('青魚備份-')+ymd+(pwOn?tr('-密碼'):'')+'.json',JSON.stringify(out));
+  BM(r==='cancel'?tr('已取消'):(r==='share'?tr('已匯出'):tr('已下載'))+(pwOn?tr('（有密碼保護）'):tr('（沒有密碼保護，檔案任何人都能打開）')));
 });
 $('bim').onclick=()=>$('bfi').click();
 $('bfi').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   resetImp();BM('');
-  if(f.size>300000)return BM('這個檔案太大，不像備份檔');
-  let x;try{x=JSON.parse(await f.text())}catch{return BM('讀不出來，這不是備份檔')}
-  if(!x||x.app!=='qingyu'||x.v!==1)return BM('這不是青魚音樂的備份檔');
+  if(f.size>300000)return BM(tr('這個檔案太大，不像備份檔'));
+  let x;try{x=JSON.parse(await f.text())}catch{return BM(tr('讀不出來，這不是備份檔'))}
+  if(!x||x.app!=='qingyu'||x.v!==1)return BM(tr('這不是青魚音樂的備份檔'));
   if(x.enc){
-    if(!['salt','iv','ct'].every(k=>typeof x[k]==='string')||!Number.isInteger(x.iter)||x.iter<100000||x.iter>1000000)return BM('備份檔內容不完整');
-  }else if(!x.data||typeof x.data!=='object')return BM('備份檔內容不完整');
-  pend=x;$('bname').textContent=f.name+(x.enc?'（有密碼保護）':'（沒有密碼保護）');
+    if(!['salt','iv','ct'].every(k=>typeof x[k]==='string')||!Number.isInteger(x.iter)||x.iter<100000||x.iter>1000000)return BM(tr('備份檔內容不完整'));
+  }else if(!x.data||typeof x.data!=='object')return BM(tr('備份檔內容不完整'));
+  pend=x;$('bname').textContent=f.name+(x.enc?tr('（有密碼保護）'):tr('（沒有密碼保護）'));
   $('bip').hidden=!x.enc;$('bask').hidden=false;goLbl();
 };
 $('bgo').onclick=e=>guard(e.currentTarget,async()=>{
   if(!pend)return;
   if(armed){
     const d=pend.enc?pend.dec:pend.data;
-    if(!d||typeof d!=='object')return BM('備份檔內容不完整');
-    applyData(d);BM('已匯入，重新載入中…');location.reload();return;
+    if(!d||typeof d!=='object')return BM(tr('備份檔內容不完整'));
+    applyData(d);BM(tr('已匯入，重新載入中…'));location.reload();return;
   }
   if(pend.enc){
     if(!cryptoOK())return;
-    if(!$('bip').value)return BM('請輸入這個備份檔的密碼');
-    BM('驗證中…');
+    if(!$('bip').value)return BM(tr('請輸入這個備份檔的密碼'));
+    BM(tr('驗證中…'));
     try{pend.dec=await unseal(await derive($('bip').value,unb64(pend.salt),pend.iter),pend)}
-    catch{return BM('密碼不對')}
+    catch{return BM(tr('密碼不對'))}
   }
-  armed=true;goLbl();BM((pend.enc?'密碼正確。':'')+'再按一次，就會用備份檔覆蓋這台裝置上的資料。');
+  armed=true;goLbl();BM((pend.enc?tr('密碼正確。'):'')+tr('再按一次，就會用備份檔覆蓋這台裝置上的資料。'));
 });
 $('bip').addEventListener('keydown',e=>{if(e.key==='Enter')$('bgo').click()});
 list();ui();featUI();look();
@@ -1083,11 +1118,11 @@ function npUI(){
     const a=$('npart');a.style.background=`linear-gradient(140deg,hsl(${t.hue} 75% 55%),hsl(${t.hue+50} 70% 25%))`;
     $('npemo').textContent=t.icon;a.classList.remove('swap');void a.offsetWidth;a.classList.add('swap');
     $('npname').textContent=t.name;$('npmood').textContent=t.mood;$('npdes').textContent=DESC[t.id];
-    $('nptheme').textContent=t.theme+'・QY-'+String(t.id+1).padStart(3,'0');
+    $('nptheme').textContent=t.themeL+'・QY-'+String(t.id+1).padStart(3,'0');
     const C=$('npchips');C.textContent='';
-    for(const x of [t.bpm+' BPM',KEYS[t.root%12]+(t.minor?' 小調':' 大調'),'青魚海域 Vol.'+(Math.floor(t.id/10)+1)]){const s=document.createElement('span');s.textContent=x;C.appendChild(s)}
+    for(const x of [t.bpm+' BPM',KEYS[t.root%12]+(t.minor?tr(' 小調'):tr(' 大調')),tr('青魚海域')+' Vol.'+(Math.floor(t.id/10)+1)]){const s=document.createElement('span');s.textContent=x;C.appendChild(s)}
     $('npdur').textContent=len(t)}
-  $('npst').textContent=busy?'合成中…':!peaks?'準備中':!loadedFull?'試聽 20 秒':playing?'播放中':'已暫停';
+  $('npst').textContent=busy?tr('合成中…'):!peaks?tr('準備中'):!loadedFull?tr('試聽 20 秒'):playing?tr('播放中'):tr('已暫停');
   $('npplay').textContent=busy?'…':playing?'❚❚':'▶︎';
   $('npfav').textContent=favs.includes(t.id)?'♥':'♡';$('npfav').classList.toggle('on',favs.includes(t.id));
   $('npshuf').classList.toggle('on',shuffle);$('nprep').classList.toggle('on',repeat);
@@ -1096,12 +1131,12 @@ function npUI(){
 /* CD 模式 */
 let cdOn=load('qy-cd',false)===true,swipeMode=load('qy-swipe','cd');
 const cdApply=()=>{NP.classList.toggle('cd',cdOn);$('npcd').setAttribute('aria-pressed',cdOn);if(!cdOn)$('npart').style.rotate=''};cdApply();
-$('npcd').onclick=()=>{cdOn=!cdOn;save('qy-cd',cdOn);cdApply();toast(cdOn?'CD 模式：開，可以用手指轉光碟':'CD 模式：關')};
+$('npcd').onclick=()=>{cdOn=!cdOn;save('qy-cd',cdOn);cdApply();toast(cdOn?tr('CD 模式：開，可以用手指轉光碟'):tr('CD 模式：關'))};
 $('sswipe').value=swipeMode;$('sswipe').onchange=e=>{swipeMode=e.target.value;save('qy-swipe',swipeMode)};
 {const art=$('npart'),tip=$('npcdt'),PER=20;let ang=0,last=0,drag=false,pa=0,was=false,tgt=0,mu=false,lastTs=0;
  const pt=e=>{const r=art.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
  const ok=()=>cdOn&&(cur>=0||cur===-2)&&isFinite(au.duration)&&au.duration>0&&!busy;
- art.addEventListener('pointerdown',e=>{if(!cdOn)return;if(!ok())return toast('歌曲載入完成後才能轉光碟');
+ art.addEventListener('pointerdown',e=>{if(!cdOn)return;if(!ok())return toast(tr('歌曲載入完成後才能轉光碟'));
    art.setPointerCapture(e.pointerId);drag=true;pa=pt(e);tgt=au.currentTime;was=!au.paused;mu=au.muted;au.muted=true;e.preventDefault()});
  art.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);let d=p-pa;if(d>180)d-=360;if(d<-180)d+=360;pa=p;ang+=d;
    tgt=Math.max(0,Math.min(au.duration-.05,tgt+d/360*PER));au.currentTime=tgt;
@@ -1141,7 +1176,7 @@ function npCustom(playing){
     NP.style.setProperty('--cs',f.cs/100);NP.style.setProperty('--ts',f.ts/100);
     NP.style.setProperty('--r',f.shape==='rd'?'50%':f.shape==='box'?'3%':'15%');
     $('npdur').textContent=fmt(it?it.dur:au.duration)}
-  $('npst').textContent=!peaks?'準備中':playing?'播放中':'已暫停';
+  $('npst').textContent=!peaks?tr('準備中'):playing?tr('播放中'):tr('已暫停');
   $('npplay').textContent=playing?'❚❚':'▶︎';
   $('npshuf').classList.toggle('on',shuffle);$('nprep').classList.toggle('on',repeat);
   if(document.activeElement!==$('npvol'))$('npvol').value=$('vol').value;
@@ -1150,9 +1185,9 @@ function npCustom(playing){
  const apply=()=>{curImp.fs=Object.assign({},work);npUI()};
  const sync=()=>{
   $$('fst').value=work.title;$$('fsm').value=work.sub;$$('fsd').value=work.desc;$$('fsg').value=work.tags;$$('fse').value=work.emoji;
-  $$('fsh').value=work.hue==null?fsHue(curImp):work.hue;$$('fscs').value=work.cs;$$('fsts').value=work.ts;
-  for(const g of E.querySelectorAll('.sg2[data-k]'))for(const b of g.children)b.classList.toggle('on',work[g.dataset.k]===b.dataset.v);
-  for(const b of $$('fstog').children)b.classList.toggle('on',!!work[b.dataset.t]);
+  $$('fsh').value=Math.round(work.hue==null?fsHue(curImp):work.hue);$$('fscs').value=work.cs;$$('fsts').value=work.ts;
+  for(const[id,k] of [['fslay','lay'],['fsshape','shape'],['fsbg','bg']])$$(id).value=work[k];
+  for(const c of $$('fstog').querySelectorAll('input'))c.checked=!!work[c.dataset.t];
   $$('fsnoimg').disabled=!work.img};
  window.fsEdit=()=>{
   if(cur!==-2||!curImp)return toast('只有「我的音訊」可以設計全螢幕畫面');
@@ -1167,11 +1202,9 @@ function npCustom(playing){
  $$('fsdone').onclick=()=>close(true);
  $$('fsreset').onclick=()=>{work=Object.assign({},FSD);sync();apply()};
  for(const [id,k] of [['fst','title'],['fsm','sub'],['fsd','desc'],['fsg','tags'],['fse','emoji']])$$(id).oninput=e=>{work[k]=e.target.value;apply()};
- $$('fsh').oninput=e=>{work.hue=+e.target.value;apply()};
- $$('fscs').oninput=e=>{work.cs=+e.target.value;apply()};
- $$('fsts').oninput=e=>{work.ts=+e.target.value;apply()};
- E.addEventListener('click',e=>{const b=e.target.closest('.sg2 button[data-v]');if(b){work[b.parentNode.dataset.k]=b.dataset.v;sync();apply();return}
-  const t=e.target.closest('#fstog button');if(t){work[t.dataset.t]=!work[t.dataset.t];sync();apply()}});
+ for(const[id,k,lo,hi] of [['fsh','hue',0,360],['fscs','cs',60,110],['fsts','ts',70,140]])$$(id).onchange=e=>{let v=parseFloat(e.target.value);if(isNaN(v))v=work[k]==null?0:work[k];v=Math.round(Math.max(lo,Math.min(hi,v)));e.target.value=v;work[k]=v;apply()};
+ for(const[id,k] of [['fslay','lay'],['fsshape','shape'],['fsbg','bg']])$$(id).onchange=e=>{work[k]=e.target.value;apply()};
+ $$('fstog').onchange=e=>{const t=e.target.closest('input[data-t]');if(t){work[t.dataset.t]=t.checked;apply()}};
  $$('fsimg').onclick=()=>$$('fsfile').click();
  $$('fsnoimg').onclick=()=>{work.img='';if(work.bg==='blur'||work.bg==='full')work.bg='grad';sync();apply()};
  $$('fsfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1184,7 +1217,7 @@ function npCustom(playing){
  // 切歌或收起播放頁時，沒按「完成」就放棄這次修改
  new MutationObserver(()=>{if(!NP.classList.contains('open')&&!E.hidden)close(false)}).observe(NP,{attributes:true,attributeFilter:['class']});
 }
-$('full').onclick=()=>{if(cur<0&&cur!==-2)return toast('先選一首歌，再開全螢幕');openNP()};
+$('full').onclick=()=>{if(cur<0&&cur!==-2)return toast(tr('先選一首歌，再開全螢幕'));openNP()};
 $('npdown').onclick=()=>closeNP();
 $('npinfo').onclick=()=>{if(cur>=0)info(T[cur]);else if(cur===-2)fsEdit()};
 $('npplay').onclick=()=>$('play').click();
@@ -1208,18 +1241,93 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelec
     const w=npc.clientWidth,h=npc.clientHeight,r=devicePixelRatio||1;
     if(npc.width!==Math.round(w*r)){npc.width=Math.round(w*r);npc.height=Math.round(h*r)}
     npg.setTransform(r,0,0,r,0,0);npg.clearRect(0,0,w,h);
-    const ok=peaks&&!busy,p=ok&&au.duration?au.currentTime/au.duration:0,N=120,bw=w/N,now=performance.now()/400,col=color||(gold?'#ffcf70':'#35e0cf');
+    const ok=peaks&&!busy,p=ok&&au.duration?au.currentTime/au.duration:(busy?dprog:0),N=120,bw=w/N,now=performance.now()/400,col=color||(gold?'#ffcf70':'#35e0cf');
     for(let k=0;k<N;k++){
-      let a=ok?peaks[k]:.1+.08*Math.sin(k*.3+now);
+      let a=ok?peaks[k]:busy&&k/N<p?.3:busy?.1:.1+.08*Math.sin(k*.3+now);
       if(ok&&!au.paused&&Math.abs(k/N-p)<.04)a*=1+.25*Math.sin(now*4+k);
       const y=Math.max(4,Math.min(h,a*h));
-      npg.fillStyle=ok&&k/N<p?col:'#ffffff2e';
+      npg.fillStyle=(ok||busy)&&k/N<p?col:'#ffffff2e';
       npg.beginPath();npg.roundRect?npg.roundRect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y,2):npg.rect(k*bw+1,(h-y)/2,Math.max(1,bw-2),y);npg.fill();
     }
-    $('npcur').textContent=ok?fmt(au.currentTime):'0:00';
+    {const pc=Math.round(dprog*100),tx=ok?fmt(au.currentTime):busy?pc+'%':'0:00';if($('npcur').textContent!==tx)$('npcur').textContent=tx;
+    if(busy){const st=tr('合成中 ')+pc+'%';if($('npst').textContent!==st)$('npst').textContent=st}}
     if(ok&&isFinite(au.duration))$('npdur').textContent=fmt(au.duration);
   }
   requestAnimationFrame(npDraw);
+})();
+</script>
+<style>
+#kp{position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;background:#051b22;color:#eef;border-top:1px solid var(--ac,#35e0cf);border-radius:20px 20px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a}
+#kp.on{display:block}
+#kpb{position:fixed;inset:0;z-index:7;display:none}#kpb.on{display:block}
+#kp .w{max-width:420px;margin:auto}
+#kp .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;opacity:.8;margin-bottom:6px}
+#kp .d{min-height:54px;border:1px solid #8886;border-radius:14px;background:#0004;font-size:30px;font-variant-numeric:tabular-nums;text-align:right;padding:6px 14px;margin-bottom:10px;overflow:hidden;white-space:nowrap}
+#kp .d.f{color:var(--ac,#35e0cf)}
+#kp .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#kp button{min-height:52px;border-radius:14px;border:1px solid #8885;background:#ffffff14;color:inherit;font:inherit;font-size:22px;padding:0;touch-action:manipulation}
+#kp button:active{background:#ffffff30}
+#kp button:disabled{opacity:.25}
+#kp button.o{font-size:16px}
+#kp button.ok{background:var(--ac,#35e0cf);color:var(--on,#032);border-color:transparent;font-weight:700;font-size:17px}
+#kp button.ok{grid-row:span 2}
+html.kpo #ed .edw,html.kpo #vp .vw{padding-bottom:340px}
+</style>
+<div id="kpb"></div>
+<div id="kp" role="dialog" aria-label="數字鍵盤"><div class="w">
+<div class="h"><b id="kpl"></b><span id="kph"></span></div>
+<div class="d f" id="kpd" aria-live="polite"></div>
+<div class="g">
+<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bs" class="o" aria-label="刪除">⌫</button>
+<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="clr" class="o">清除</button>
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="ok" class="ok">完成</button>
+<button data-k="-" id="kps">±</button><button data-k="0">0</button><button data-k=".">.</button>
+</div>
+<button data-k="x" class="o" style="width:100%;margin-top:8px;min-height:40px">取消</button>
+</div></div>
+<script>
+(()=>{
+const K=document.getElementById('kp'),B=document.getElementById('kpb'),D=document.getElementById('kpd'),$=id=>document.getElementById(id);
+let el=null,str='',fresh=false,cf=null;
+const MAXLEN=9;
+function cfgOf(i){const t=i.dataset.kp==='time',mn=i.dataset.min!=null?+i.dataset.min:0,mx=i.dataset.max!=null?+i.dataset.max:null,st=i.dataset.step!=null?+i.dataset.step:1;
+  return{time:t,neg:!t&&mn<0,dot:t||st<1,colon:t,mn,mx,label:i.dataset.label||'數字'}}
+function paint(){D.textContent=str===''?'　':str;D.classList.toggle('f',fresh);
+  const seg=str.split(':').pop();
+  const sp=$('kps');sp.dataset.k=cf.colon?':':'-';sp.textContent=cf.colon?':':'±';
+  sp.disabled=cf.colon?(str.includes(':')||str.includes('.')||str===''||str==='-'):!cf.neg;
+  K.querySelector('[data-k="."]').disabled=!cf.dot||seg.includes('.')||str==='-';
+  K.querySelectorAll('[data-k]').forEach(b=>{if(/^\d$/.test(b.dataset.k))b.disabled=str.length>=MAXLEN})}
+function key(k){
+  if(!el)return;
+  if(/^\d$/.test(k)){if(fresh){str='';fresh=false}
+    if(str.length>=MAXLEN)return;
+    if(str==='0')str=k;else if(str==='-0')str='-'+k;else str+=k}
+  else if(k==='.'){if(!cf.dot)return;if(fresh){str='';fresh=false}const seg=str.split(':').pop();if(seg.includes('.'))return;if(str==='-'||seg==='')str+='0';str+='.'}
+  else if(k===':'){if(!cf.colon)return;if(fresh){str='';fresh=false}if(str===''||str.includes(':')||str.includes('.'))return;str+=':'}
+  else if(k==='-'){if(!cf.neg)return;fresh=false;str=str.startsWith('-')?str.slice(1):'-'+str}
+  else if(k==='bs'){fresh=false;str=str.slice(0,-1)}
+  else if(k==='clr'){fresh=false;str=''}
+  else if(k==='ok')return done(true);
+  else if(k==='x')return done(false);
+  paint()}
+function open(i){
+  el=i;cf=cfgOf(i);str=String(i.value).trim();fresh=true;
+  $('kpl').textContent=cf.label;
+  $('kph').textContent=cf.time?'格式 分:秒.小數，或直接輸入秒數':cf.mx!=null?'範圍 '+cf.mn+' – '+cf.mx:'';
+  K.classList.add('on');B.classList.add('on');document.documentElement.classList.add('kpo');paint();
+  setTimeout(()=>{try{i.scrollIntoView({block:'center',behavior:'smooth'})}catch{}},50)}
+function done(ok){
+  const i=el;K.classList.remove('on');B.classList.remove('on');document.documentElement.classList.remove('kpo');el=null;
+  if(ok&&i&&str!==''&&str!=='-'){let v=str.replace(/[.:]$/,'');
+    if(!cf.time){let n=parseFloat(v);if(isNaN(n))return;if(cf.mx!=null)n=Math.min(cf.mx,n);n=Math.max(cf.mn,n);v=String(n)}
+    i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[data-kp]');if(i&&!K.contains(e.target)){e.preventDefault();i.blur();open(i)}},true);
+K.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)key(b.dataset.k)});
+B.addEventListener('click',()=>done(false));
+addEventListener('keydown',e=>{if(!el)return;const k=e.key;let m=null;
+  if(/^\d$/.test(k))m=k;else if(k==='.'||k===',')m='.';else if(k===':')m=':';else if(k==='-')m='-';else if(k==='Backspace')m='bs';else if(k==='Delete')m='clr';else if(k==='Enter')m='ok';else if(k==='Escape')m='x';
+  e.preventDefault();e.stopImmediatePropagation();if(m)key(m)},true);
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);</script>
@@ -1253,7 +1361,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelec
 #edp .sc{font-size:12px;color:var(--mut);margin-bottom:8px}
 #edp .pr{margin:8px 0}
 #edp .pr div{display:flex;justify-content:space-between;font-size:13px}
-#edp .pr select{width:100%}
+#edp .pr select,#edp .pr input{width:100%}
+[data-kp]{cursor:pointer;text-align:center}
 #edp .ab{display:flex;gap:8px;margin-top:10px}
 #edp .ab button{flex:1}
 @media(max-height:640px){.edm{display:none}#edc{height:110px}}
@@ -1269,7 +1378,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&npOpen&&!document.querySelec
 <input id="edpos" type="range" min="0" max="1000" value="0" aria-label="左右移動波形">
 <div class="edbar"><button id="edhome" aria-label="回到開頭">⏮</button><button id="edplay" class="big" aria-label="播放或暫停">▶</button><button id="edstop" aria-label="停止">■</button><button id="edloop">🔁</button><button id="edzo">－</button><button id="edzi">＋</button><button id="edzs">選取</button><button id="edza">全部</button></div>
 </div>
-<div class="edsel"><label>起點<input id="edt1" type="text" inputmode="decimal"></label><label>終點<input id="edt2" type="text" inputmode="decimal"></label><span id="edlen"></span><label><input id="edzc" type="checkbox" checked>對齊零交越點</label></div>
+<div class="edsel"><label>起點<input id="edt1" type="text" readonly inputmode="none" data-kp="time" data-label="起點"></label><label>終點<input id="edt2" type="text" readonly inputmode="none" data-kp="time" data-label="終點"></label><span id="edlen"></span><label><input id="edzc" type="checkbox" checked>對齊零交越點</label></div>
 <div id="edtabs" class="edtabs"></div>
 <div id="edbody" class="edg"></div>
 <div id="edp" hidden></div>
@@ -1439,9 +1548,9 @@ function openFx(id){
   const h=document.createElement('h4');h.textContent=f.n;const sc=document.createElement('div');sc.className='sc';sc.textContent=f.cursor?'插入位置：游標 '+tm(a):b>a?'套用範圍：選取 '+tm(a)+' – '+tm(b):'套用範圍：整首';el.append(h,sc);
   for(const q of f.p){const w=document.createElement('div');w.className='pr';const top=document.createElement('div'),lb=document.createElement('span'),vl=document.createElement('span');lb.textContent=q.l;top.append(lb,vl);w.append(top);
     if(q.o){const s=document.createElement('select');for(const[v,t] of q.o)s.add(new Option(t,v));s.value=q.v;s.onchange=()=>P.v[q.k]=s.value;w.append(s)}
-    else{const r=document.createElement('input');r.type='range';const shw=()=>vl.textContent=(+P.v[q.k]).toFixed(q.step<1?(q.step<.1?2:1):0).replace(/\.0+$/,'')+q.u;
-      if(q.log){r.min=0;r.max=1000;r.value=Math.log(q.v/q.min)/Math.log(q.max/q.min)*1000;r.oninput=()=>{P.v[q.k]=Math.round(q.min*Math.pow(q.max/q.min,r.value/1000));shw()}}
-      else{r.min=q.min;r.max=q.max;r.step=q.step;r.value=q.v;r.oninput=()=>{P.v[q.k]=+r.value;shw()}}shw();w.append(r)}
+    else{const r=document.createElement('input'),dp=q.step<1?(q.step<.1?2:1):0;r.type='text';r.readOnly=true;r.inputMode='none';Object.assign(r.dataset,{kp:'num',label:q.l,min:q.min,max:q.max,step:q.step});r.value=q.v;r.style.width='100%';
+      vl.textContent=(q.min+'–'+q.max)+q.u;
+      r.onchange=()=>{let v=parseFloat(r.value);if(isNaN(v))v=P.v[q.k];v=Math.max(q.min,Math.min(q.max,v));r.value=v;P.v[q.k]=v};w.append(r)}
     el.append(w)}
   const ab=document.createElement('div');ab.className='ab';
   const bt=(t,fn,c)=>{const x=document.createElement('button');x.textContent=t;x.onclick=fn;if(c)x.className='on';ab.append(x)};
@@ -1500,5 +1609,29 @@ addEventListener('keydown',e=>{if(E('ed').hidden||/INPUT|SELECT|TEXTAREA/.test(e
   else if(m&&k==='c')TABS['剪輯'][4][1]();else if(m&&k==='x'){e.preventDefault();TABS['剪輯'][5][1]()}else if(m&&k==='v'){e.preventDefault();TABS['剪輯'][6][1]()}
   else if(k==='delete'||k==='backspace'){e.preventDefault();TABS['剪輯'][3][1]()}else if(k==='home')E('edhome').click()});
 })();
-</script>>
+</script>
+<script>
+(function(){
+  const sw=l=>{try{localStorage.setItem('qy-lang',l)}catch{}location.reload()};
+  const sl=document.getElementById('slang');
+  const names=EN?{zh:'Traditional Chinese',en:'English'}:{zh:'中文（繁體中文）',en:'English（英文）'};
+  document.getElementById('sllab').textContent=EN?'Language':'語言 / Language';
+  for(const x of sl.children){x.textContent=names[x.dataset.l];x.classList.toggle('on',x.dataset.l===LANG);x.onclick=()=>{if(x.dataset.l!==LANG)sw(x.dataset.l)}}
+  if(!EN)return;
+  const has=k=>Object.prototype.hasOwnProperty.call(D,k);
+  const ex=n=>n.closest&&n.closest('#vp,#ed,#fsed');
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),L=[];let n;
+  while(n=w.nextNode())L.push(n);
+  for(const t of L){const p=t.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)||ex(p))continue;
+    const v=t.nodeValue,k=v.trim();if(k&&has(k))t.nodeValue=v.replace(k,()=>D[k])}
+  for(const e of document.querySelectorAll('[aria-label],[title],[placeholder]')){if(ex(e))continue;
+    for(const a of['aria-label','title','placeholder']){const v=e.getAttribute(a);if(v&&has(v))e.setAttribute(a,D[v])}}
+  document.documentElement.lang='en';document.documentElement.classList.add('en');
+  document.title=D['青魚音樂'];
+  const m=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(m)m.content=D['青魚音樂'];
+  const nt=document.getElementById('entest');
+  try{if(!sessionStorage.getItem('qy-entest-x'))nt.hidden=false}catch{nt.hidden=false}
+  document.getElementById('entestx').onclick=()=>{nt.hidden=true;try{sessionStorage.setItem('qy-entest-x','1')}catch{}};
+})();
+</script>
 </body></html>
